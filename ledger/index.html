@@ -248,8 +248,8 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
   <h2 id="nmT">이름</h2><label>1<input id="na" maxlength="8" required></label><label>2<input id="nb" maxlength="8" required></label><button class="go" type="submit">저장</button>
 </form></div>
 <style>.lk{background:var(--y);align-items:center}.lk form{background:none;color:var(--k);border:0;max-width:300px;text-align:center}.lk h2{font-size:20px;margin-bottom:12px}.lk input{height:84px;font-size:44px;font-weight:700;letter-spacing:.4em;text-indent:.4em;text-align:center;background:#fff;color:var(--k);border:3px solid var(--k)}.lk .msg{color:var(--k);min-height:24px}.lk button{margin-top:16px;background:none;color:var(--k);border:0;text-decoration:underline;text-underline-offset:4px}
-#pf{text-align:center;padding:0 16px 40px}#pf button{border:0;background:none;color:var(--mut);font-size:14px;font-weight:500}.chat #pf{display:none}</style>
-<div id="pf"><button type="button" id="pb">비밀번호 변경</button></div>
+#pf{text-align:center;padding:0 16px 40px}#pf button{border:0;background:none;color:var(--mut);font-size:14px;font-weight:500}.chat #pf{display:none}#pf #bk{border:1px solid var(--line);color:var(--ink);padding:0 22px;margin-right:8px}</style>
+<div id="pf"><button type="button" id="bk">백업</button><button type="button" id="pb">비밀번호 변경</button></div>
 <div class="ov lk" id="chg" role="dialog" aria-modal="true" aria-labelledby="cgT" hidden><form class="sh pad" id="gf" autocomplete="off">
   <h2 id="cgT"></h2>
   <div><input id="gp" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-labelledby="cgT"></div>
@@ -580,6 +580,45 @@ if(hot&&hot.snapshot){hot.snapshot(function(){return{amt:$('amt').value,memo:$('
         mine=new Date(t.authTime).getTime();until=mine+DAY;db.doc('settings/pass').set({at:mine}).catch(function(){});changing=false;shut();ledgerToast('비밀번호 변경됨')},function(){changing=false;leave()})
     },function(e){changing=false;hold=false;fresh='';if(e&&e.code==='auth/requires-recent-login')step(0);else step(1,e&&e.code==='auth/network-request-failed'?'인터넷 연결 안 됨':'변경 실패')})}
   $('gp').oninput=change;$('gf').onsubmit=function(e){e.preventDefault();change()};
+  /* 백업: 모든 달의 기록을 서버에서 새로 읽어 표 파일(CSV) 하나로 만든다. 맨 끝 칸은 되살릴 때 쓰는 원본이다. 비밀번호와 열쇠는 넣지 않는다. */
+  var file=null,fileT=0;
+  function lab(t,off){$('bk').textContent=t;$('bk').disabled=!!off}
+  function two(n){return('0'+n).slice(-2)}
+  function stamp(t){var d=new Date(t);return isNaN(d)?'':d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())}
+  function cell(v){v=v==null?'':String(v);if(typeof arguments[0]==='string'&&/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+  function sheet(r){
+    var who=r[0],of={},out=[['종류','날짜','이름','금액','분류','내용','코멘트 단 기록','적은 시각','복원용']];
+    function nm(w){return who&&who[w]||w||''}
+    function raw(c,x){return c+'/'+x.id+' '+JSON.stringify(x.d)}
+    function sort(l,k){return l.sort(function(a,b){return String(a.d[k]||'').localeCompare(String(b.d[k]||''))||(a.d.at||0)-(b.d.at||0)})}
+    [['spend','쓴 돈',1],['saved','아낀 돈',2]].forEach(function(c){sort(r[c[2]],'date').forEach(function(x){var i=x.d;of[x.id]=i.date+' '+(i.memo||i.cat)+' '+(+i.amount||0).toLocaleString('ko-KR')+'원';
+      out.push([c[1],i.date,nm(i.who),+i.amount||0,i.cat,i.memo,'',stamp(i.at),raw(c[0],x)])})});
+    [['comments','코멘트',3],['talk','대화',4]].forEach(function(c){sort(r[c[2]],'').forEach(function(x){var i=x.d;
+      out.push([c[1],stamp(i.at).slice(0,10),nm(i.who),'','',i.text,of[i.eid]||'',stamp(i.at),raw(c[0],x)])})});
+    if(who)out.push(['이름','','','','',nm('a')+', '+nm('b'),'','','settings/people '+JSON.stringify(who)]);
+    return'\ufeff'+out.map(function(l){return l.map(function(v){return cell(v)}).join(',')}).join('\r\n')+'\r\n'}
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  function later(){lab('파일 저장');clearTimeout(fileT);fileT=setTimeout(function(){file=null;lab('백업')},60000)}
+  function clear(){clearTimeout(fileT);file=null;lab('백업')}
+  function link(tap){
+    var a=document.createElement('a'),u=URL.createObjectURL(file);
+    if(!('download'in a)){if(!tap){later();return}a.target='_blank'}
+    a.href=u;a.download=file.name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},60000);clear()}
+  function give(tap){
+    var can=false;try{can=ios&&!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]})}catch(e){}
+    if(!can){link(tap);return}
+    lab('파일 저장');navigator.share({files:[file]}).then(clear,function(e){if(e&&e.name==='AbortError')clear();else if(!tap)later();else link(tap)})}
+  $('bk').onclick=function(){
+    if(file){give(true);return}
+    lab('백업 중',true);var S={source:'server'},done=false;
+    function bad(e){if(done)return;done=true;lab('백업');if(e&&e.code==='permission-denied')leave();else ledgerToast('백업 실패')}
+    var t=setTimeout(bad,20000);
+    Promise.all([db.doc('settings/people').get(S).then(function(s){return s.exists?s.data():null})].concat(['spend','saved','comments','talk'].map(function(c){
+      return db.collection(c).get(S).then(function(s){return s.docs.map(function(x){return{id:x.id,d:x.data()}})})}))).then(function(r){
+      clearTimeout(t);if(done)return;done=true;
+      var n='가계부 백업 '+stamp(Date.now()).slice(0,10)+'.csv',p=[sheet(r)],o={type:'text/csv'};
+      try{file=new File(p,n,o)}catch(e){file=new Blob(p,o);file.name=n}
+      lab('백업');give(false)}).catch(function(e){clearTimeout(t);bad(e)})};
   $('pw').oninput=enter;$('lf').onsubmit=function(e){e.preventDefault();enter()};
 })();
 </script>
