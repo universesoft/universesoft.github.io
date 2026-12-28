@@ -28,7 +28,7 @@ input::placeholder{color:var(--mut)}
 h1,h2,p{margin:0}
 h2{font-size:17px}
 .num{font-variant-numeric:tabular-nums}
-.big,#sum,.slo,#amt{font-family:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;font-weight:400}
+.big,#sum,#sav,.slo,#amt{font-family:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;font-weight:400}
 
 .hero{background:var(--y);color:var(--k)}
 .slo{max-width:640px;margin:0 auto;padding:20px 16px 16px;font-size:16px;line-height:1.12;list-style:none}
@@ -39,7 +39,7 @@ h2{font-size:17px}
 .slo li:nth-child(3){font-size:8.6vw;margin-top:1.2vw;color:var(--red)}
 @media(min-width:640px){.slo li:nth-child(1){font-size:82px}.slo li:nth-child(2){font-size:67px;margin-top:8px}.slo li:nth-child(3){font-size:56px;margin-top:8px}}
 .tot{background:var(--k);color:#fff}
-.tot>div{max-width:1100px;margin:0 auto;padding:8px 16px 8px 2px;display:flex;align-items:center}
+.tot>div{max-width:1100px;margin:0 auto;padding:2px 16px 0 2px;display:flex;align-items:center;justify-content:center}
 .tot button{width:44px;padding:0;border:0;background:none;font-size:24px;font-weight:400;color:#fff}
 .tot button:focus-visible{outline-color:var(--y);outline-offset:-4px}
 .tot b{white-space:nowrap}
@@ -47,21 +47,22 @@ h2{font-size:17px}
 .tot #per button{width:auto;min-height:48px;padding:5px 10px;border-radius:12px;background:#2b2b2b;display:flex;align-items:center;text-align:left;font-size:15px;font-weight:700;line-height:1.3}
 #per .wb{flex:none;min-width:0;font-size:14px;line-height:28px;margin-right:8px}
 #per .wb.b{background:#fff;color:#141414}
-#per .n{flex:1 1 auto;text-align:right;white-space:nowrap}
-#per .n>span{display:block;color:#7be3a2;font-size:14px}
-#per .n.l{font-size:13px}
-#per .n.l>span{font-size:12px}
-@media(max-width:359px){.tot #per button{padding:5px 8px;font-size:13px;flex-wrap:wrap}#per .wb{padding:0 7px;margin-right:5px;font-size:13px}#per .n>span{font-size:12px}}
+#per .n{flex:1 1 auto;text-align:right;white-space:nowrap;color:var(--y);font-size:14px}
+#per .n>span{display:block;color:#7be3a2}
+#per .n.l{font-size:12px}
+@media(max-width:359px){.tot #per button{padding:5px 8px;font-size:13px;flex-wrap:wrap}#per .wb{padding:0 7px;margin-right:5px;font-size:13px}#per .n{font-size:12px}}
 .tot #per [aria-pressed=true]{background:#fff;color:#141414}
-#per [aria-pressed=true] .n>span{color:#0a7a3b}
+#per [aria-pressed=true] .n{color:#141414}#per [aria-pressed=true] .n>span{color:#0a7a3b}
 #per [aria-pressed=true] .wb.b{background:#141414;color:#fff}
 #kind [data-k="1"][aria-pressed=true]{background:#0a7a3b;color:#fff}
-.sm{margin-left:auto;text-align:right}
-#sav{display:block;color:#7be3a2;font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap}
+.tot #two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px;padding:0 16px 8px;text-align:center;font-size:15px;font-weight:700;line-height:1.3}
+#two span{display:block;font-size:28px;font-size:clamp(22px,7.6vw,38px);line-height:1.2;white-space:nowrap}
+#two .l{font-size:22px}@media(max-width:359px){#two .l{font-size:18px}}
+#two div:last-child{color:#7be3a2}
 .sv{color:var(--g)}
 .wa{display:inline-block;background:#0a7a3b;color:#fff;font-size:13px;font-weight:700;line-height:22px;border-radius:11px;padding:0 8px;margin-right:6px}
-.day .e{text-align:right;line-height:1.25}.day .e .sv{display:block;font-size:15px}
-#sum{display:block;font-size:32px;font-size:clamp(25px,8.4vw,42px);line-height:1.2;color:var(--y);white-space:nowrap}
+.day .e{text-align:right;line-height:1.25}.day .e>span{display:block}
+#two div:first-child{color:var(--y)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--rule);max-width:none}
 nav button{border:0;border-right:2px solid var(--rule);min-height:44px;font-size:16px;padding:0}
 nav button:last-child{border-right:0}
@@ -96,14 +97,15 @@ form .row{margin-top:7px}
 #cal .su{color:var(--rt)}
 #cal .td{background:var(--ink);color:var(--bg)}
 #cal u{border-top:1px solid var(--line)}
-#cal .a{display:block;margin-top:2px;font-size:12px;font-size:clamp(10px,3.05vw,14px);font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+#cal .a.sv{margin-top:0}#cal [aria-pressed=true] .sv{color:#07602e}
+#cal .a{display:block;margin-top:1px;line-height:1.25;font-size:12px;font-size:clamp(10px,3.05vw,14px);font-weight:700;white-space:nowrap;letter-spacing:-.02em}
 #cal [aria-pressed=true]{border-radius:10px}
 #cal [aria-pressed=true] .su{color:#b3140a}
 #cal button:focus-visible{outline-offset:-3px}
 #news button{width:100%;text-align:left;background:var(--y);color:var(--k);margin-bottom:8px;padding:9px 12px;font-weight:500}
 #news b{margin-right:8px}
 .day{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px;margin-top:22px;padding:8px 12px;background:var(--cbg);border-bottom:2px solid var(--rule)}
-.day .num{font-size:20px}
+.day .num{font-size:17px}
 .lh+div .day:first-child{margin-top:12px}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;padding:7px 0;background:none;font-weight:400;min-height:52px}
 .wb{font-style:normal;font-size:15px;font-weight:700;line-height:32px;min-width:52px;max-width:96px;padding:0 10px;border-radius:16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--y);color:var(--k)}
@@ -114,16 +116,20 @@ form .row{margin-top:7px}
 .it .r small{font-weight:500}
 .it .r small.new{color:var(--rt);font-weight:700}
 .none{color:var(--mut);padding:26px 0;text-align:center}
-.cat{display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-gap:10px;align-items:center;min-height:36px;font-size:15px}
+.cat{display:grid;grid-template-columns:72px minmax(0,1fr);grid-gap:10px;align-items:center;min-height:36px;font-size:15px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:10px;align-items:center;min-height:26px}
 .cat .t{display:block;height:18px}
 .sg{display:block;height:18px;background:var(--y);box-shadow:inset 0 0 0 2px var(--rule)}
 #catBox{margin-top:32px}
 .one{display:block;max-width:640px}
+.lg{display:flex;justify-content:center;font-size:15px;font-weight:700}.lg span{display:flex;align-items:center;margin:0 10px}.lg i{width:16px;height:16px;background:var(--y);border:2px solid var(--rule);margin-right:6px}.lg .g,#cols .g,.sg.g{background:#1f9d55}
+#vgraph{grid-gap:0}
 #cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:3px solid var(--rule)}
-#cols button{border:0;background:none;padding:0 4px;height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:15px;white-space:nowrap}
-#cols i{display:block;width:100%;max-width:56px;background:var(--y);border:2px solid var(--rule);border-bottom:0;margin-top:5px}
-#cols [aria-pressed=true]{background:none;color:var(--rt)}
-#cols [aria-pressed=true] i{background:var(--red)}
+#cols button{border:0;background:none;padding:0 4px;height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;line-height:1.25;white-space:nowrap}
+#cols .num .sv{display:block}
+#cols .bs{display:flex;align-items:flex-end;justify-content:center;width:100%;margin-top:4px}
+#cols i{display:block;flex:1 1 0;max-width:30px;background:var(--y);border:2px solid var(--rule);border-bottom:0}#cols i+i{margin-left:2px}
+#cols [aria-pressed=true]{background:var(--cbg);color:var(--ink)}
 #cols button:hover i{opacity:.8}
 #mons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-weight:700;padding-top:6px}
 #mons .on{color:var(--rt)}
@@ -198,7 +204,7 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
 <body>
 <header>
   <div class="hero"><ul class="slo"><li>안 되면 되게 해라</li><li><span>절약할 수 있었던 돈을</span> <span>모으면 <em>집한채</em>다</span></li><li>외식, 배달음식척결</li></ul></div>
-  <div class="tot"><div><button type="button" id="prev" aria-label="이전 달">&#8249;</button><b id="mon"></b><button type="button" id="next" aria-label="다음 달">&#8250;</button><span class="sm"><span id="sum" class="num">0원</span><span id="sav" class="num">아낀 돈 0원</span></span></div><div id="per" role="group" aria-label="사람별"><button type="button" data-w="a" aria-pressed="false"></button><button type="button" data-w="b" aria-pressed="false"></button></div></div>
+  <div class="tot"><div><button type="button" id="prev" aria-label="이전 달">&#8249;</button><b id="mon"></b><button type="button" id="next" aria-label="다음 달">&#8250;</button></div><div id="two"><div>쓴 돈<span id="sum" class="num">0원</span></div><div>아낀 돈<span id="sav" class="num">0원</span></div></div><div id="per" role="group" aria-label="사람별"><button type="button" data-w="a" aria-pressed="false"></button><button type="button" data-w="b" aria-pressed="false"></button></div></div>
   <span id="stat" role="status"></span>
 </header>
 <nav id="nav"><button type="button" data-t="rec" aria-pressed="true">기록</button><button type="button" data-t="graph" aria-pressed="false">그래프</button><button type="button" data-t="talk" aria-pressed="false">대화<span id="badge" hidden></span></button></nav>
@@ -222,7 +228,7 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
   </section>
 </main>
 <main id="vgraph" class="one" hidden>
-  <div id="cols" role="group" aria-label="월별 합계"></div><div id="mons" aria-hidden="true"></div>
+  <div class="lg" aria-hidden="true"><span><i></i>쓴 돈</span><span><i class="g"></i>아낀 돈</span></div><div id="cols" role="group" aria-label="월별 합계"></div><div id="mons" aria-hidden="true"></div>
   <div id="catBox" hidden><h2>분류별</h2><div id="cats"></div></div>
 </main>
 <main id="vtalk" hidden>
@@ -311,11 +317,11 @@ const when=function(t){const d=new Date(t),h=d.getHours();return(ymd(d)===today(
 
 /* 사람별 쓴 돈과 아낀 돈. 누르면 달력, 목록, 그래프도 그 사람 것만 */
 function drawPer(){[].forEach.call($('per').children,function(b){const w=b.dataset.w,x=won(sumOf(by(items,w)))+'원',y=won(sumOf(by(saves,w)))+'원';
-  b.setAttribute('aria-pressed',pw===w);b.innerHTML='<i class="wb'+(w==='b'?' b':'')+'">'+esc(name(w))+'</i><span class="n num'+(Math.max(x.length,y.length)>9?' l':'')+'">'+x+'<span>아낌 '+y+'</span></span>'})}
-const dayE=function(l){const a=l.filter(function(x){return!x.sv}),b=l.filter(function(x){return x.sv});return(a.length||!b.length?won(sumOf(a))+'원':'')+(b.length?'<span class="sv">아낌 '+won(sumOf(b))+'원</span>':'')};
+  b.setAttribute('aria-pressed',pw===w);b.innerHTML='<i class="wb'+(w==='b'?' b':'')+'">'+esc(name(w))+'</i><span class="n num'+(Math.max(x.length,y.length)>9?' l':'')+'">씀 '+x+'<span>아낌 '+y+'</span></span>'})}
+const dayE=function(l){const a=l.filter(function(x){return!x.sv}),b=l.filter(function(x){return x.sv});return(a.length||!b.length?'<span>씀 '+won(sumOf(a))+'원</span>':'')+(b.length?'<span class="sv">아낌 '+won(sumOf(b))+'원</span>':'')};
 function draw(){
   $('mon').textContent=Math.floor(ym/12)+'년 '+(ym%12+1)+'월';
-  $('sum').textContent=won(sumOf(items))+'원';$('sum').style.fontSize=$('sum').textContent.length>10?'22px':'';drawPer();$('sav').textContent='아낀 돈 '+won(sumOf(saves))+'원';
+  $('sum').textContent=won(sumOf(items))+'원';$('sav').textContent=won(sumOf(saves))+'원';const big=$('sum').textContent.length>10||$('sav').textContent.length>10;['sum','sav'].forEach(function(k){$(k).classList.toggle('l',big)});drawPer();
   drawCal();$('all').hidden=!sel&&!pw;
   if(!ready)return;
   const vis=all().filter(function(i){return(!pw||i.who===pw)&&(!sel||i.date===sel)&&(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
@@ -325,23 +331,24 @@ function draw(){
     if(i.date!==last){last=i.date;h+='<div class="day"><span>'+esc(dayName(i.date))+'</span><span class="e num">'+dayE(vis.filter(function(x){return x.date===last}))+'</span></div>'}
     const c=cmOf(i.id),nw=c.some(isNew);
     h+='<button type="button" class="it" data-id="'+esc(i.id)+'"><i class="wb'+(i.who==='b'?' b':'')+'">'+esc(name(i.who))+'</i><span><b>'+(i.sv?'<span class="wa">아낌</span>':'')+esc(i.memo||i.cat)+'</b>'+(i.memo?'<small>'+esc(i.cat)+'</small>':'')+'</span><span class="r num'+(i.sv?' sv':'')+'">'+won(i.amount)+'원'+(c.length?'<small class="'+(nw?'new':'')+'">'+(nw?'새 ':'')+'코멘트 '+c.length+'</small>':'')+'</span></button>'});
-  if(!h&&sel)h='<div class="day"><span>'+dayName(sel)+'</span><span class="num">0원</span></div><p class="none">내역 없음</p>';
+  if(!h&&sel)h='<div class="day"><span>'+dayName(sel)+'</span><span class="e num">'+dayE([])+'</span></div><p class="none">내역 없음</p>';
   $('list').innerHTML=h||'<p class="none">'+'내역 없음'+'</p>';
-  const bc={};by(items,pw).forEach(function(i){bc[i.cat]=(bc[i.cat]||0)+i.amount});
-  const ks=Object.keys(bc).sort(function(x,y){return bc[y]-bc[x]}),mx=ks.length?bc[ks[0]]:1;
+  const cs={};CATS.forEach(function(k){const f=function(l){return sumOf(by(l,pw).filter(function(i){return i.cat===k}))};const x=f(items),y=f(saves);if(x||y)cs[k]=[x,y]});
+  const ks=Object.keys(cs).sort(function(x,y){return Math.max.apply(null,cs[y])-Math.max.apply(null,cs[x])}),mx=ks.length?Math.max.apply(null,cs[ks[0]]):1;
   $('catBox').hidden=!ks.length;
-  $('cats').innerHTML=ks.map(function(k){return'<div class="cat"><span>'+esc(k)+'</span><span class="t"><span class="sg" style="width:'+bc[k]/mx*100+'%"></span></span><b class="num">'+won(bc[k])+'원</b></div>'}).join('');
+  $('cats').innerHTML=ks.map(function(k){return'<div class="cat"><span>'+esc(k)+'</span><div>'+cs[k].map(function(v,n){return v?'<div class="ln'+(n?' sv':'')+'"><span class="t"><span class="sg'+(n?' g':'')+'" style="width:'+v/mx*100+'%"></span></span><b class="num">'+won(v)+'원</b></div>':''}).join('')+'</div></div>'}).join('');
   drawNews();
 }
 /* 달력: 날짜마다 쓴 돈, 누르면 그날만 */
 function drawCal(){
-  const y=Math.floor(ym/12),m=ym%12,dd={},L=$('cal'),a=L.contains(document.activeElement)&&document.activeElement.dataset.d,t=today();
-  by(items,pw).forEach(function(i){dd[i.date]=(dd[i.date]||0)+(+i.amount||0)});
+  const y=Math.floor(ym/12),m=ym%12,dd={},ds={},L=$('cal'),a=L.contains(document.activeElement)&&document.activeElement.dataset.d,t=today();
+  by(items,pw).forEach(function(i){dd[i.date]=(dd[i.date]||0)+(+i.amount||0)});by(saves,pw).forEach(function(i){ds[i.date]=(ds[i.date]||0)+(+i.amount||0)});
+  const cell=function(v,c){return v?'<span class="a num'+c+'">'+(v<1000000?won(v):short(v))+'</span>':''};
   let h='일월화수목금토'.split('').map(function(w){return'<i aria-hidden="true">'+w+'</i>'}).join('');
   const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   const gap=function(c){for(;c>0;c--)h+='<u></u>'};gap(f);
-  for(let d=1;d<=n;d++){const k=key()+'-'+p2(d),v=dd[k]||0;
-    h+='<button type="button" data-d="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+dayName(k)+' '+won(v)+'원"><span class="n'+(k===t?' td':(f+d-1)%7===0?' su':'')+'">'+d+'</span>'+(v?'<span class="a num">'+(v<1000000?won(v):short(v))+'</span>':'')+'</button>'}
+  for(let d=1;d<=n;d++){const k=key()+'-'+p2(d),v=dd[k]||0,z=ds[k]||0;
+    h+='<button type="button" data-d="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+dayName(k)+' 쓴 돈 '+won(v)+'원, 아낀 돈 '+won(z)+'원"><span class="n'+(k===t?' td':(f+d-1)%7===0?' su':'')+'">'+d+'</span>'+cell(v,'')+cell(z,' sv')+'</button>'}
   gap((7-(f+n)%7)%7);L.innerHTML=h;if(a){const b=L.querySelector('[data-d="'+a+'"]');if(b)b.focus({preventScroll:true})}
 }
 function drawNews(){
@@ -373,22 +380,22 @@ function drawCms(){
   if(c.length&&(c[c.length-1].at>(seen[openId]||0))){seen[openId]=c[c.length-1].at;ls.set('gg.seen',JSON.stringify(seen));draw()}
 }
 /* 월별 그래프: 여섯 달 */
-let tab='rec',gEnd=ym,gItems=[],unG=null,gReady=false;
+let tab='rec',gEnd=ym,gItems=[],gSaves=[],unG=null,gReady=false;
 const mkey=function(m){return Math.floor(m/12)+'-'+p2(m%12+1)};
 const short=function(n){return n>=100000000?Math.round(n/10000000)/10+'억':n>=1000000?Math.round(n/10000)+'만':n>=10000?Math.round(n/1000)/10+'만':won(n)};
 function watchGraph(){
   if(tab!=='graph'||!db)return;
   if(ym>gEnd)gEnd=ym;else if(ym<gEnd-5)gEnd=ym+5;
   if(unG&&unG.end===gEnd){drawGraph();return}
-  if(unG)unG();gItems=[];gReady=false;
-  const u=db.collection('spend').where('date','>=',mkey(gEnd-5)+'-01').where('date','<=',mkey(gEnd)+'-31').onSnapshot(function(s){
-    if(!live(s)&&!gReady)return;gItems=rows(s);gReady=true;drawGraph()},fail);
-  unG=function(){u()};unG.end=gEnd;drawGraph();
+  if(unG)unG();gItems=[];gSaves=[];gReady=false;
+  const on=function(c,set){return db.collection(c).where('date','>=',mkey(gEnd-5)+'-01').where('date','<=',mkey(gEnd)+'-31').onSnapshot(set,fail)};
+  const u=on('spend',function(s){if(!live(s)&&!gReady)return;gItems=rows(s);gReady=true;drawGraph()}),u2=on('saved',function(s){gSaves=rows(s);drawGraph()});
+  unG=function(){u();u2()};unG.end=gEnd;drawGraph();
 }
 function drawGraph(){
-  const t=[0,0,0,0,0,0];by(gItems,pw).forEach(function(i){const d=i.date.split('-').map(Number),k=d[0]*12+d[1]-1-(gEnd-5);if(k>=0&&k<6)t[k]+=+i.amount||0});
-  const mx=Math.max.apply(null,t)||1;
-  $('cols').innerHTML=t.map(function(v,k){const m=gEnd-5+k;return'<button type="button" data-m="'+m+'" aria-pressed="'+(m===ym)+'" aria-label="'+Math.floor(m/12)+'년 '+(m%12+1)+'월 '+won(v)+'원" title="'+won(v)+'원"><span class="num">'+(gReady?short(v):'')+'</span><i style="height:'+(v?Math.max(3,v/mx*200):0)+'px'+(v?'':';border:0')+'"></i></button>'}).join('');
+  const add=function(l){const t=[0,0,0,0,0,0];by(l,pw).forEach(function(i){const d=i.date.split('-').map(Number),k=d[0]*12+d[1]-1-(gEnd-5);if(k>=0&&k<6)t[k]+=+i.amount||0});return t};
+  const t=add(gItems),z=add(gSaves),mx=Math.max.apply(null,t.concat(z))||1,bar=function(v,c){return'<i class="'+c+'" style="height:'+(v?Math.max(3,v/mx*190):0)+'px'+(v?'':';border:0')+'"></i>'};
+  $('cols').innerHTML=t.map(function(v,k){const m=gEnd-5+k,a=Math.floor(m/12)+'년 '+(m%12+1)+'월 쓴 돈 '+won(v)+'원, 아낀 돈 '+won(z[k])+'원';return'<button type="button" data-m="'+m+'" aria-pressed="'+(m===ym)+'" aria-label="'+a+'" title="'+a+'"><span class="num">'+(gReady?short(v):'')+'<span class="sv">'+(gReady?short(z[k]):'')+'</span></span><span class="bs">'+bar(v,'')+bar(z[k],'g')+'</span></button>'}).join('');
   $('mons').innerHTML=t.map(function(v,k){const m=gEnd-5+k;return'<span class="'+(m===ym?'on':'')+'">'+(m%12+1)+'월</span>'}).join('');
 }
 /* 대화 */
