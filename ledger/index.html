@@ -220,8 +220,16 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
 <div class="ov" id="names" role="dialog" aria-modal="true" aria-labelledby="nmT" hidden><form class="sh pad" id="nf" autocomplete="off">
   <h2 id="nmT">이름</h2><label>1<input id="na" maxlength="8" required></label><label>2<input id="nb" maxlength="8" required></label><button class="go" type="submit">저장</button>
 </form></div>
-<style>#lock{background:var(--y);align-items:center}#lf{background:none;color:var(--k);border:0;max-width:300px;text-align:center}#lkT{font-size:20px;margin-bottom:12px}#pw{height:84px;font-size:44px;font-weight:700;letter-spacing:.4em;text-indent:.4em;text-align:center;background:#fff;color:var(--k);border:3px solid var(--k)}#lm{color:var(--k);min-height:24px}</style>
-<div class="ov" id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden><form class="sh pad" id="lf" autocomplete="off">
+<style>.lk{background:var(--y);align-items:center}.lk form{background:none;color:var(--k);border:0;max-width:300px;text-align:center}.lk h2{font-size:20px;margin-bottom:12px}.lk input{height:84px;font-size:44px;font-weight:700;letter-spacing:.4em;text-indent:.4em;text-align:center;background:#fff;color:var(--k);border:3px solid var(--k)}.lk .msg{color:var(--k);min-height:24px}.lk button{margin-top:16px;background:none;color:var(--k);border:0;text-decoration:underline;text-underline-offset:4px}
+#pf{text-align:center;padding:0 16px 40px}#pf button{border:0;background:none;color:var(--mut);font-size:14px;font-weight:500}.chat #pf{display:none}</style>
+<div id="pf"><button type="button" id="pb">비밀번호 변경</button></div>
+<div class="ov lk" id="chg" role="dialog" aria-modal="true" aria-labelledby="cgT" hidden><form class="sh pad" id="gf" autocomplete="off">
+  <h2 id="cgT"></h2>
+  <div><input id="gp" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-labelledby="cgT"></div>
+  <p class="msg" id="gm" role="alert"></p>
+  <button type="button" id="gx">취소</button>
+</form></div>
+<div class="ov lk" id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden><form class="sh pad" id="lf" autocomplete="off">
   <h2 id="lkT">비밀번호</h2>
   <div><input id="pw" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="비밀번호 숫자 4자리"></div>
   <p class="msg" id="lm" role="alert"></p>
@@ -467,6 +475,7 @@ window.startLedger=function(d){
   db.collection('talk').orderBy('at','desc').limit(200).onSnapshot(function(s){talk=rows(s);drawTalk()},fail);
   watchMonth();
 };
+window.ledgerToast=toast;
 window.ledgerFail=function(t){stat(t,true)};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)drawTalk();if(!document.hidden&&!dateTouched&&!editId)$('date').value=today()});
 $('date').value=today();drawForm();draw();
@@ -485,16 +494,18 @@ if(hot&&hot.snapshot){hot.snapshot(function(){return{amt:$('amt').value,memo:$('
   firebase.initializeApp({apiKey:"AIzaSyBCCIYBv-vdtTF2njPXlKFMDGK8a_Yo4ww",authDomain:"duo-ledger-5c29a.firebaseapp.com",projectId:"duo-ledger-5c29a",storageBucket:"duo-ledger-5c29a.firebasestorage.app",messagingSenderId:"672781516267",appId:"1:672781516267:web:b12addcab59dedc85f2dae"});
   var $=function(i){return document.getElementById(i)},auth=firebase.auth(),db=firebase.firestore();
   try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-  var DAY=86400000,until=0,leaving=false;
+  var DAY=86400000,until=0,mine=0,watching=false,leaving=false,changing=false;
   /* 24시간이 지나면 로그아웃하고 화면을 비운다. 데이터베이스 규칙도 24시간이 지난 로그인은 막는다. */
-  function leave(){if(leaving)return;leaving=true;auth.signOut().then(function(){location.reload()},function(){location.reload()})}
+  function leave(){if(leaving||changing)return;leaving=true;auth.signOut().then(function(){location.reload()},function(){location.reload()})}
   function check(){if(until&&Date.now()>=until)leave()}
   window.ledgerDenied=leave;setInterval(check,30000);document.addEventListener('visibilitychange',check);window.addEventListener('pageshow',check);
   auth.onAuthStateChanged(function(u){
-    if(!u){if(!leaving)$('lock').hidden=false;return}
-    u.getIdTokenResult().then(function(t){until=new Date(t.authTime).getTime()+DAY;if(Date.now()>=until){leave();return}$('lock').hidden=true;$('pw').value='';startLedger(db)},
+    if(!u){if(until&&!leaving){location.reload();return}if(!leaving)$('lock').hidden=false;return}
+    u.getIdTokenResult().then(function(t){mine=new Date(t.authTime).getTime();until=mine+DAY;if(Date.now()>=until){leave();return}watch();$('lock').hidden=true;$('pw').value='';startLedger(db)},
       function(){ledgerFail('인터넷 연결 안 됨')})});
   /* 링크 뒤쪽(#)에 붙은 열쇠와 숫자 4자리를 합쳐야 열린다. 열쇠는 코드에 없다. */
+  /* 비밀번호가 바뀌면, 그 전에 들어온 기기는 바로 잠근다 */
+  function watch(){if(watching)return;watching=true;db.doc('settings/pass').onSnapshot(function(d){var at=d.exists?d.data().at:0;if(at>mine&&auth.currentUser)auth.currentUser.getIdTokenResult().then(function(t){mine=new Date(t.authTime).getTime();if(at>mine)leave()},leave)},function(){})}
   /* 열쇠 뒤의 -a, -b는 이 기기의 주인이다. 주소에 남겨 두어 홈 화면 아이콘으로 열어도 알아본다. */
   var ok=/^[a-z0-9]{16}$/,h=location.hash.slice(1).split('-'),k=h[0],w=/^[ab]$/.test(h[1])?h[1]:'';
   window.addEventListener('hashchange',function(){location.reload()});
@@ -512,6 +523,24 @@ if(hot&&hot.snapshot){hot.snapshot(function(){return{amt:$('amt').value,memo:$('
       /* 아직 비밀번호가 없으면 지금 넣은 숫자로 정한다. 이미 있으면 서버가 거절한다. */
       return auth.createUserWithEmailAndPassword(ID,pass)
     }).catch(function(e){$('pw').value='';$('lm').textContent=msg(e&&e.code)}).then(function(){busy=false})}
+  /* 비밀번호 바꾸기: 지금 것 확인, 새것 두 번 */
+  var T=['지금 비밀번호','새 비밀번호','새 비밀번호 확인'],st=0,fresh='',hold=false,run=0;
+  function step(n,m){st=n;$('cgT').textContent=T[n];$('gp').value='';$('gm').textContent=m||'';$('gp').focus()}
+  function shut(){run++;hold=false;fresh='';$('gp').value='';$('gp').blur();$('chg').hidden=true;document.body.style.overflow=''}
+  $('pb').onclick=function(){fresh='';hold=false;$('chg').hidden=false;document.body.style.overflow='hidden';step(0)};
+  $('gx').onclick=function(){if(!hold||st===0)shut()};
+  function change(){
+    var p=$('gp').value.replace(/\D/g,''),r=run;$('gp').value=p;if(p.length!==4||hold||!auth.currentUser)return;
+    if(st===1){fresh=p;step(2);return}
+    if(st===2&&p!==fresh){fresh='';step(1,'서로 다름');return}
+    hold=true;$('gm').textContent='';
+    if(st===0){auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(ID,p+'-'+k)).then(function(){if(r!==run)return;hold=false;step(1)},
+      function(e){if(r!==run)return;hold=false;step(0,msg(e&&e.code))});return}
+    changing=true;auth.currentUser.updatePassword(p+'-'+k).then(function(){
+      return auth.signInWithEmailAndPassword(ID,p+'-'+k).then(function(){return auth.currentUser.getIdTokenResult()}).then(function(t){
+        mine=new Date(t.authTime).getTime();until=mine+DAY;db.doc('settings/pass').set({at:mine}).catch(function(){});changing=false;shut();ledgerToast('비밀번호 변경됨')},function(){changing=false;leave()})
+    },function(e){changing=false;hold=false;fresh='';if(e&&e.code==='auth/requires-recent-login')step(0);else step(1,e&&e.code==='auth/network-request-failed'?'인터넷 연결 안 됨':'변경 실패')})}
+  $('gp').oninput=change;$('gf').onsubmit=function(e){e.preventDefault();change()};
   $('pw').oninput=enter;$('lf').onsubmit=function(e){e.preventDefault();enter()};
 })();
 </script>
