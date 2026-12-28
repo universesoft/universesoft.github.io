@@ -129,8 +129,11 @@ form .row{margin-top:8px}
 .cp .wh{background:var(--y);color:var(--k);padding:0 13px;margin-right:7px}
 .cp .sd{background:var(--red);color:#fff;width:46px;padding:0;margin-left:7px}
 .cp .sd svg{display:block;margin:0 auto}
-.cp .seg{margin-bottom:8px;grid-gap:8px;padding:0}
-.cp .seg button{border:0;border-radius:23px;background:var(--y);color:var(--k);height:46px;min-height:46px;margin:0}
+.cp .wh.ot{background:var(--ink);color:var(--bg)}
+#own{background:var(--y);color:var(--k);align-items:center}
+#own>div{width:100%;max-width:300px;text-align:center}
+#own h2{font-size:20px;margin-bottom:12px}
+#own button{display:block;width:100%;height:84px;margin-top:12px;background:#fff;color:var(--k);border:3px solid var(--k);font-size:30px}
 /* 대화 탭: 화면을 꽉 채우고 입력창은 맨 아래 */
 body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;height:var(--vh,100%);display:flex;flex-direction:column;overflow:hidden}
 .chat header,.chat nav{flex:none}
@@ -203,16 +206,17 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
 </main>
 <main id="vtalk" hidden>
   <div id="tl" class="bx" role="log" aria-label="대화"></div>
-  <form id="tf" class="cp" autocomplete="off"><div class="two seg" id="tseg" role="group" aria-label="이름"><button type="button" data-w="a"></button><button type="button" data-w="b"></button></div><div class="in"><button type="button" class="wh" id="twh" aria-label="이름 바꾸기"></button><input id="tx" maxlength="500" placeholder="메시지" aria-label="메시지" enterkeyhint="send"><button type="submit" class="sd" aria-label="보내기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18V4M5 10l6-6 6 6"/></svg></button></div></form>
+  <form id="tf" class="cp" autocomplete="off"><div class="in"><button type="button" class="wh" id="twh" aria-label="이름 바꾸기"></button><input id="tx" maxlength="500" placeholder="메시지" aria-label="메시지" enterkeyhint="send"><button type="submit" class="sd" aria-label="보내기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18V4M5 10l6-6 6 6"/></svg></button></div></form>
 </main>
 
 <div class="ov" id="det" role="dialog" aria-modal="true" aria-labelledby="dAmt" hidden><div class="sh">
   <div class="hd"><div class="t"><span class="big num" id="dAmt"></span><button type="button" id="dClose">닫기</button></div><p class="m" id="dMemo"></p><p id="dSub"></p>
     <div class="act"><button type="button" id="dEdit">수정</button><button type="button" id="dDel" class="del">삭제</button></div></div>
   <div id="cl" class="bx"></div>
-  <form id="cf" class="cp" autocomplete="off"><div class="two seg" id="cseg" role="group" aria-label="이름"><button type="button" data-w="a"></button><button type="button" data-w="b"></button></div><div class="in"><button type="button" class="wh" id="cwh" aria-label="이름 바꾸기"></button><input id="ct" maxlength="300" placeholder="코멘트" aria-label="코멘트" enterkeyhint="send"><button type="submit" class="sd" aria-label="보내기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18V4M5 10l6-6 6 6"/></svg></button></div></form>
+  <form id="cf" class="cp" autocomplete="off"><div class="in"><button type="button" class="wh" id="cwh" aria-label="이름 바꾸기"></button><input id="ct" maxlength="300" placeholder="코멘트" aria-label="코멘트" enterkeyhint="send"><button type="submit" class="sd" aria-label="보내기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18V4M5 10l6-6 6 6"/></svg></button></div></form>
 </div></div>
 
+<div class="ov" id="own" role="dialog" aria-modal="true" aria-labelledby="owT" hidden><div><h2 id="owT">이름 선택</h2><button type="button" data-w="a"></button><button type="button" data-w="b"></button></div></div>
 <div class="ov" id="names" role="dialog" aria-modal="true" aria-labelledby="nmT" hidden><form class="sh pad" id="nf" autocomplete="off">
   <h2 id="nmT">이름</h2><label>1<input id="na" maxlength="8" required></label><label>2<input id="nb" maxlength="8" required></label><button class="go" type="submit">저장</button>
 </form></div>
@@ -238,7 +242,7 @@ const CATS=['식비','카페간식','장보기','교통','쇼핑','병원','문�
 const ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const other=function(w){return w==='a'?'b':'a'};
 
-let db=null,people=null,me=ls.get('gg.me'),items=[],cms=[],ready=false,cmReady=false,unMon=null,pendingOpen=null;
+let db=null,people=null,me=ls.get('gg.own'),as=me,items=[],cms=[],ready=false,cmReady=false,unMon=null,pendingOpen=null;
 let q='',sel=null,editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
 let f={who:me||'',cat:'식비'};
 const now0=new Date();let ym=now0.getFullYear()*12+now0.getMonth();
@@ -255,12 +259,17 @@ $('chips').innerHTML=CATS.map(function(c){return'<button type="button" data-c="'
 function drawForm(){
   [].forEach.call($('chips').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===f.cat)});
   [].forEach.call($('seg').children,function(b){b.setAttribute('aria-pressed',b.dataset.w===f.who);b.textContent=name(b.dataset.w)});
-  ['cseg','tseg'].forEach(function(k){$(k).hidden=!!me;[].forEach.call($(k).children,function(b){b.textContent=name(b.dataset.w)})});['cwh','twh'].forEach(function(k){$(k).hidden=!me;$(k).textContent=name(me)});
+  ['cwh','twh'].forEach(function(k){$(k).textContent=name(as);$(k).classList.toggle('ot',as!==me)});
+  $('own').hidden=!people||!!me;[].forEach.call($('own').querySelectorAll('button'),function(b){b.textContent=name(b.dataset.w)});
   $('save').textContent=editId?'수정':'저장';$('cancel').hidden=!editId;
 }
 function resetForm(){editId=null;dateTouched=false;$('amt').value='';$('memo').value='';$('date').value=today();f.who=me||'';$('msg').textContent='';drawForm()}
 
-const setMe=function(w){me=w;ls.set('gg.me',w)};
+/* 이 기기의 주인. 링크로 알거나 처음 한 번 고르면 계속 기억한다. as는 잠깐 대신 적을 사람 */
+if(me!=='a'&&me!=='b')me=as=null;f.who=me||'';
+const setMe=function(w){me=as=w;ls.set('gg.own',w);if(!editId)f.who=w;picked=null;if(window.ledgerOwned)window.ledgerOwned(w);drawForm();draw();drawTalk();if(openId)drawCms()};
+window.ledgerMe=function(w){if(w)setMe(w);return me};
+const back=function(){if(as!==me){as=me;picked=null;drawForm();drawTalk();if(openId)drawCms()}};
 const cmOf=function(id){return cms.filter(function(c){return c.eid===id}).sort(function(x,y){return x.at-y.at})};
 const isNew=function(c){return!!me&&c.who!==me&&c.at>(seen[c.eid]||0)};
 const dayName=function(s){const d=s.split('-').map(Number),w='일월화수목금토'[new Date(d[0],d[1]-1,d[2]).getDay()];return d[1]+'월 '+d[2]+'일 '+w+'요일'};
@@ -315,7 +324,7 @@ function bubbles(c){
   c.forEach(function(x,i){const mine=x.who===me,k=ymd(new Date(x.at)),p=c[i-1],n=c[i+1],same=function(y){return y&&y.who===x.who&&ymd(new Date(y.at))===k&&clock(y.at)===clock(x.at)};
     if(k!==day){day=k;h+='<div class="dt">'+dayName(k)+'</div>'}
     const f=!same(p);
-    h+='<div class="ms'+(mine?' me':'')+(f?' f':'')+'"><div class="c">'+(f&&!mine?'<b>'+esc(name(x.who))+'</b>':'')+'<p'+(mine?' data-p="'+esc(x.id)+'"':'')+'>'+esc(x.text)+'</p></div>'+(mine&&picked===x.id?'<button type="button" data-x="'+esc(x.id)+'">삭제</button>':'')+(same(n)?'':'<time>'+clock(x.at)+'</time>')+'</div>'});
+    h+='<div class="ms'+(mine?' me':'')+(f?' f':'')+'"><div class="c">'+(f&&!mine?'<b>'+esc(name(x.who))+'</b>':'')+'<p'+(mine||x.who===as?' data-p="'+esc(x.id)+'"':'')+'>'+esc(x.text)+'</p></div>'+(picked===x.id?'<button type="button" data-x="'+esc(x.id)+'">삭제</button>':'')+(same(n)?'':'<time>'+clock(x.at)+'</time>')+'</div>'});
   return h;
 }
 const pickMs=function(e,redraw){const b=e.target.closest('[data-p]');if(e.target.closest('[data-x]'))return;const v=b&&picked!==b.dataset.p?b.dataset.p:null;if(v!==picked){picked=v;redraw()}};
@@ -354,7 +363,7 @@ function drawTalk(){
   const L=$('tl'),end=L.scrollHeight-L.scrollTop-L.clientHeight<80;L.innerHTML=bubbles(c);
   if(end||!L.dataset.on){L.scrollTop=L.scrollHeight;L.dataset.on='1'}
 }
-function setTab(t){window.scrollTo(0,0);tab=t;picked=null;hideToast();document.body.classList.toggle('chat',t==='talk');window.scrollTo(0,0);['rec','graph','talk'].forEach(function(k){$('v'+k).hidden=k!==t});[].forEach.call($('nav').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
+function setTab(t){window.scrollTo(0,0);back();tab=t;picked=null;hideToast();document.body.classList.toggle('chat',t==='talk');window.scrollTo(0,0);['rec','graph','talk'].forEach(function(k){$('v'+k).hidden=k!==t});[].forEach.call($('nav').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
   if(t==='graph')watchGraph();if(t==='talk'){delete $('tl').dataset.on;drawTalk()}}
 
 let backTo=null;
@@ -363,7 +372,7 @@ function openDet(id){backTo=document.activeElement;openId=id;openDoc=null;const 
   openId=null;db.doc('spend/'+id).get().then(function(s){
     if(!s.exists){seen[id]=Date.now();ls.set('gg.seen',JSON.stringify(seen));draw();return}
     const d=s.data().date.split('-').map(Number);pendingOpen=id;ym=d[0]*12+d[1]-1;watchMonth()}).catch(function(){toast('열기 실패')})}
-function closeDet(){openId=null;openDoc=null;$('det').hidden=true;document.body.style.overflow='';if(backTo&&backTo.focus)try{backTo.focus()}catch(e){}}
+function closeDet(){back();openId=null;openDoc=null;$('det').hidden=true;document.body.style.overflow='';if(backTo&&backTo.focus)try{backTo.focus()}catch(e){}}
 
 /* 누르기 */
 $('chips').onclick=function(e){const b=e.target.closest('[data-c]');if(b){f.cat=b.dataset.c;drawForm()}};
@@ -377,9 +386,9 @@ $('prev').onclick=function(){ym--;watchMonth()};$('next').onclick=function(){ym+
 $('nav').onclick=function(e){const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
 $('cols').onclick=function(e){const b=e.target.closest('[data-m]');if(b){ym=+b.dataset.m;watchMonth()}};
 $('tl').addEventListener('click',function(e){pickMs(e,drawTalk)});$('cl').addEventListener('click',function(e){pickMs(e,drawCms)});
-$('tf').onsubmit=function(e){e.preventDefault();const t=$('tx').value.trim();if(!t||!db)return;if(!me){toast('이름 선택');return}
-  $('tx').value='';setTimeout(function(){const v=$('tx').value;if(v&&t.slice(-v.length)===v)$('tx').value=''},0);delete $('tl').dataset.on;
-  wait(db.doc('talk/'+uid()).set({who:me,text:t,at:Date.now()})).catch(function(){$('tx').value=t;toast('저장 실패')})};
+$('tf').onsubmit=function(e){e.preventDefault();const t=$('tx').value.trim();if(!t||!db||!me)return;const w=as;
+  $('tx').value='';setTimeout(function(){const v=$('tx').value;if(v&&t.slice(-v.length)===v)$('tx').value=''},0);delete $('tl').dataset.on;back();
+  wait(db.doc('talk/'+uid()).set({who:w,text:t,at:Date.now()})).catch(function(){$('tx').value=t;as=w;drawForm();toast('저장 실패')})};
 $('tl').onclick=function(e){const b=e.target.closest('[data-x]');if(!b)return;picked=null;const c=Object.assign({},talk.filter(function(x){return x.id===b.dataset.x})[0]),k=c.id;delete c.id;
   wait(db.doc('talk/'+k).delete()).then(function(){toast('삭제됨',function(){db.doc('talk/'+k).set(c).catch(function(){toast('되돌리기 실패')})})},function(){toast('삭제 실패')})};
 $('cancel').onclick=resetForm;
@@ -387,10 +396,9 @@ $('list').onclick=function(e){const b=e.target.closest('[data-id]');if(b)openDet
 $('news').onclick=function(e){const b=e.target.closest('[data-n]');if(b)openDet(b.dataset.n)};
 $('dClose').onclick=closeDet;$('det').onclick=function(e){if(e.target===this)closeDet()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openId)closeDet()});
-/* 이름: 처음엔 둘 중 고르고, 그 뒤엔 눌러서 바꾼다. 누르는 동안 키보드는 그대로 둔다 */
-const who=function(w){setMe(w);picked=null;if(!editId)f.who=me;drawForm();draw();drawTalk();if(openId)drawCms()};
-['cseg','tseg'].forEach(function(k){$(k).onclick=function(e){const b=e.target.closest('[data-w]');if(b)who(b.dataset.w)}});
-['cwh','twh'].forEach(function(k){$(k).onclick=function(){who(other(me))}});
+/* 이름을 누르면 이번 한 번만 상대 이름으로 적는다. 누르는 동안 키보드는 그대로 둔다 */
+['cwh','twh'].forEach(function(k){$(k).onclick=function(){if(!me)return;as=other(as);picked=null;drawForm();drawTalk();if(openId)drawCms()}});
+$('own').onclick=function(e){const b=e.target.closest('[data-w]');if(b)setMe(b.dataset.w)};
 [].forEach.call(document.querySelectorAll('.cp button'),function(b){b.addEventListener('mousedown',function(e){e.preventDefault()})});
 $('undo').onclick=function(){const g=undoFn;hideToast();if(g)g()};
 /* 적기 시작하면 알림은 바로 사라진다 */
@@ -403,7 +411,6 @@ $('form').onsubmit=function(e){
   if(!f.who){m.textContent='이름 선택';return}
   const date=editId||dateTouched?($('date').value||today()):today();
   const d={who:f.who,amount:amount,cat:f.cat,memo:$('memo').value.trim(),date:date};
-  if(!editId){setMe(f.who);drawTalk()}
   const id=editId,ref=db.doc('spend/'+(id||uid()));$('save').disabled=true;
   wait(id?ref.update(Object.assign(d,{edited:Date.now()})):ref.set(Object.assign(d,{at:Date.now()}))).then(function(){
     resetForm();if(sel&&sel!==date){sel=null;draw()}const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
@@ -418,8 +425,8 @@ $('dDel').onclick=function(){
     toast('삭제됨',function(){wait(Promise.all([db.doc('spend/'+id).set(i)].concat(cs.map(function(c){const k=c.id;delete c.id;return db.doc('comments/'+k).set(c)})))).catch(function(){toast('되돌리기 실패')})})
   },function(){toast('삭제 실패')});
 };
-$('cf').onsubmit=function(e){e.preventDefault();const t=$('ct').value.trim();if(!t||!openId)return;if(!me){toast('이름 선택');return}
-  $('ct').value='';setTimeout(function(){const v=$('ct').value;if(v&&t.slice(-v.length)===v)$('ct').value=''},0);delete $('cl').dataset.id;wait(db.doc('comments/'+uid()).set({eid:openId,who:me,text:t,at:Date.now()})).catch(function(){$('ct').value=t;toast('저장 실패')})};
+$('cf').onsubmit=function(e){e.preventDefault();const t=$('ct').value.trim();if(!t||!openId||!me)return;const w=as;
+  $('ct').value='';setTimeout(function(){const v=$('ct').value;if(v&&t.slice(-v.length)===v)$('ct').value=''},0);delete $('cl').dataset.id;back();wait(db.doc('comments/'+uid()).set({eid:openId,who:w,text:t,at:Date.now()})).catch(function(){$('ct').value=t;as=w;drawForm();toast('저장 실패')})};
 $('cl').onclick=function(e){const b=e.target.closest('[data-x]');if(!b)return;picked=null;const c=Object.assign({},cms.filter(function(x){return x.id===b.dataset.x})[0]),k=c.id;delete c.id;
   wait(db.doc('comments/'+k).delete()).then(function(){toast('삭제됨',function(){db.doc('comments/'+k).set(c).catch(function(){toast('되돌리기 실패')})})},function(){toast('삭제 실패')})};
 $('nf').onsubmit=function(e){e.preventDefault();const a=$('na').value.trim(),b=$('nb').value.trim();if(!a||!b)return;wait(db.doc('settings/people').set({a:a,b:b})).catch(function(){toast('저장 실패')})};
@@ -488,9 +495,13 @@ if(hot&&hot.snapshot){hot.snapshot(function(){return{amt:$('amt').value,memo:$('
     u.getIdTokenResult().then(function(t){until=new Date(t.authTime).getTime()+DAY;if(Date.now()>=until){leave();return}$('lock').hidden=true;$('pw').value='';startLedger(db)},
       function(){ledgerFail('인터넷 연결 안 됨')})});
   /* 링크 뒤쪽(#)에 붙은 열쇠와 숫자 4자리를 합쳐야 열린다. 열쇠는 코드에 없다. */
-  var ok=/^[a-z0-9]{16}$/,k=location.hash.slice(1);
+  /* 열쇠 뒤의 -a, -b는 이 기기의 주인이다. 주소에 남겨 두어 홈 화면 아이콘으로 열어도 알아본다. */
+  var ok=/^[a-z0-9]{16}$/,h=location.hash.slice(1).split('-'),k=h[0],w=/^[ab]$/.test(h[1])?h[1]:'';
+  window.addEventListener('hashchange',function(){location.reload()});
   if(ok.test(k)){try{localStorage.setItem('gg.key',k)}catch(e){}}else{try{k=localStorage.getItem('gg.key')||''}catch(e){k=''}}
   if(!ok.test(k)){k='';$('lkT').textContent='링크 전체 주소로 열기';$('pw').hidden=true}
+  window.ledgerOwned=function(x){if(k&&x)try{history.replaceState(null,'',location.pathname+location.search+'#'+k+'-'+x)}catch(e){}};
+  if(w)ledgerMe(w);else ledgerOwned(ledgerMe());
   var busy=false,ID='ledger@example.com';
   function msg(c){return c==='auth/too-many-requests'?'잠시 후 다시':c==='auth/network-request-failed'?'인터넷 연결 안 됨':'비밀번호 틀림'}
   function enter(){
