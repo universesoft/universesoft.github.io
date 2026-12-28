@@ -20,10 +20,10 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:hidden}
 button,input{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer;min-height:48px;border:2px solid var(--rule);border-radius:0;background:var(--bg);padding:0 14px;font-weight:700;touch-action:manipulation}
+button{cursor:pointer;min-height:44px;border:2px solid var(--rule);border-radius:0;background:var(--bg);padding:0 14px;font-weight:700;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button:disabled{opacity:.5}
-input{width:100%;height:52px;border:2px solid var(--rule);border-radius:0;background:var(--bg);padding:0 12px;-webkit-appearance:none;appearance:none}
+input{width:100%;height:44px;border:2px solid var(--rule);border-radius:0;background:var(--bg);padding:0 12px;-webkit-appearance:none;appearance:none}
 input::placeholder{color:var(--mut)}
 h1,h2,p{margin:0}
 h2{font-size:17px}
@@ -43,7 +43,19 @@ h2{font-size:17px}
 .tot button{width:44px;padding:0;border:0;background:none;font-size:24px;font-weight:400;color:#fff}
 .tot button:focus-visible{outline-color:var(--y);outline-offset:-4px}
 .tot b{white-space:nowrap}
-#kind button{height:50px}#kind [data-k="1"][aria-pressed=true]{background:#0a7a3b;color:#fff}
+.tot #per{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 16px 10px;grid-gap:8px}
+.tot #per button{width:auto;min-height:48px;padding:5px 10px;border-radius:12px;background:#2b2b2b;display:flex;align-items:center;text-align:left;font-size:15px;font-weight:700;line-height:1.3}
+#per .wb{flex:none;min-width:0;font-size:14px;line-height:28px;margin-right:8px}
+#per .wb.b{background:#fff;color:#141414}
+#per .n{flex:1 1 auto;text-align:right;white-space:nowrap}
+#per .n>span{display:block;color:#7be3a2;font-size:14px}
+#per .n.l{font-size:13px}
+#per .n.l>span{font-size:12px}
+@media(max-width:359px){.tot #per button{padding:5px 8px;font-size:13px;flex-wrap:wrap}#per .wb{padding:0 7px;margin-right:5px;font-size:13px}#per .n>span{font-size:12px}}
+.tot #per [aria-pressed=true]{background:#fff;color:#141414}
+#per [aria-pressed=true] .n>span{color:#0a7a3b}
+#per [aria-pressed=true] .wb.b{background:#141414;color:#fff}
+#kind [data-k="1"][aria-pressed=true]{background:#0a7a3b;color:#fff}
 .sm{margin-left:auto;text-align:right}
 #sav{display:block;color:#7be3a2;font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap}
 .sv{color:var(--g)}
@@ -51,35 +63,35 @@ h2{font-size:17px}
 .day .e{text-align:right;line-height:1.25}.day .e .sv{display:block;font-size:15px}
 #sum{display:block;font-size:32px;font-size:clamp(25px,8.4vw,42px);line-height:1.2;color:var(--y);white-space:nowrap}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--rule);max-width:none}
-nav button{border:0;border-right:2px solid var(--rule);min-height:52px;font-size:17px;padding:0}
+nav button{border:0;border-right:2px solid var(--rule);min-height:44px;font-size:16px;padding:0}
 nav button:last-child{border-right:0}
 nav button:focus-visible{outline-offset:-5px}
 #badge{display:inline-block;background:var(--red);color:#fff;font-size:14px;line-height:22px;min-width:22px;padding:0 6px;margin-left:6px}
 #stat{display:block;background:var(--red);color:#fff;text-align:center;font-weight:700;padding:6px 16px}
 #stat:empty{display:none}
 
-main{max-width:640px;margin:0 auto;padding:16px 16px 80px;display:grid;grid-gap:30px}
+main{max-width:640px;margin:0 auto;padding:12px 16px 60px;display:grid;grid-gap:22px}
 @media(min-width:900px){main{max-width:1100px;grid-template-columns:400px minmax(0,1fr);grid-gap:48px;align-items:start;padding-top:28px}}
-form .row{margin-top:8px}
-#amt{height:72px;font-size:38px;text-align:right;padding-right:48px}
+form .row{margin-top:7px}
+#amt{height:54px;font-size:30px;text-align:right;padding-right:48px}
 .won{position:relative}
-.won i{position:absolute;right:16px;top:0;line-height:72px;font-style:normal;font-weight:700}
+.won i{position:absolute;right:16px;top:0;line-height:54px;font-style:normal;font-weight:700}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.chips button{padding:0 2px;font-size:15px;white-space:nowrap;margin:0 -2px -2px 0;height:52px}
+.chips button{padding:0 2px;font-size:15px;white-space:nowrap;margin:0 -2px -2px 0;height:46px}
 .chips{padding:0 2px 2px 0}
 [aria-pressed=true]{background:var(--y);color:var(--k)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px}
-.seg{grid-gap:0}.seg button{margin-right:-2px;height:52px}
+.seg{grid-gap:0}.seg button{margin-right:-2px;height:44px}
 .seg{padding-right:2px}
-.go{background:var(--red);color:#fff;border-color:var(--red);font-size:19px;min-height:58px;width:100%}
+.go{background:var(--red);color:#fff;border-color:var(--red);font-size:17px;min-height:46px;width:100%}
 .act{display:flex}.act button{flex:1}.act button+button{margin-left:8px}.act [hidden]+button{margin-left:0}
 .msg{font-weight:700;color:var(--rt)}
 .msg:not(:empty){margin-top:8px}
 
-.lh{display:flex;margin-top:14px}.lh input{height:48px;flex:1 1 auto}.lh button{flex:none;margin-right:8px}
+.lh{display:flex;margin-top:14px}.lh input{height:44px;flex:1 1 auto}.lh button{flex:none;margin-right:8px}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 #cal i{font-style:normal;font-size:13px;font-weight:700;color:var(--mut);padding-bottom:4px}
-#cal button{border:0;border-top:1px solid var(--line);min-height:54px;padding:5px 0 6px;font-weight:500;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#cal button{border:0;border-top:1px solid var(--line);min-height:47px;padding:2px 0 4px;font-weight:500;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 #cal .n{display:block;min-width:26px;line-height:26px;border-radius:13px;font-size:15px}
 #cal .su{color:var(--rt)}
 #cal .td{background:var(--ink);color:var(--bg)}
@@ -93,7 +105,7 @@ form .row{margin-top:8px}
 .day{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px;margin-top:22px;padding:8px 12px;background:var(--cbg);border-bottom:2px solid var(--rule)}
 .day .num{font-size:20px}
 .lh+div .day:first-child{margin-top:12px}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;padding:10px 0;background:none;font-weight:400;min-height:60px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;padding:7px 0;background:none;font-weight:400;min-height:52px}
 .wb{font-style:normal;font-size:15px;font-weight:700;line-height:32px;min-width:52px;max-width:96px;padding:0 10px;border-radius:16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--y);color:var(--k)}
 .wb.b{background:var(--ink);color:var(--bg)}
 .it b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -131,11 +143,11 @@ form .row{margin-top:8px}
 .ms button{flex:none;min-height:36px;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:14px;padding:0 14px;margin:0 6px}
 .cp{margin:0;background:var(--bg);padding:8px 10px;border-top:1px solid var(--line)}
 .cp .in{display:flex;align-items:center}
-.cp input{height:46px;border:0;border-radius:23px;background:var(--cbg);padding:0 16px;flex:1 1 auto}
+.cp input{height:44px;border:0;border-radius:23px;background:var(--cbg);padding:0 16px;flex:1 1 auto}
 .cp input:focus{outline:2px solid var(--rule);outline-offset:-2px}
-.cp .in button{flex:none;min-height:46px;height:46px;border:0;border-radius:23px;font-size:15px}
+.cp .in button{flex:none;min-height:44px;height:44px;border:0;border-radius:23px;font-size:15px}
 .cp .wh{background:var(--y);color:var(--k);padding:0 13px;margin-right:7px}
-.cp .sd{background:var(--red);color:#fff;width:46px;padding:0;margin-left:7px}
+.cp .sd{background:var(--red);color:#fff;width:44px;padding:0;margin-left:7px}
 .cp .sd svg{display:block;margin:0 auto}
 .cp .wh.ot{background:var(--ink);color:var(--bg)}
 #own{background:var(--y);color:var(--k);align-items:center}
@@ -186,7 +198,7 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
 <body>
 <header>
   <div class="hero"><ul class="slo"><li>안 되면 되게 해라</li><li><span>절약할 수 있었던 돈을</span> <span>모으면 <em>집한채</em>다</span></li><li>외식, 배달음식척결</li></ul></div>
-  <div class="tot"><div><button type="button" id="prev" aria-label="이전 달">&#8249;</button><b id="mon"></b><button type="button" id="next" aria-label="다음 달">&#8250;</button><span class="sm"><span id="sum" class="num">0원</span><span id="sav" class="num">아낀 돈 0원</span></span></div></div>
+  <div class="tot"><div><button type="button" id="prev" aria-label="이전 달">&#8249;</button><b id="mon"></b><button type="button" id="next" aria-label="다음 달">&#8250;</button><span class="sm"><span id="sum" class="num">0원</span><span id="sav" class="num">아낀 돈 0원</span></span></div><div id="per" role="group" aria-label="사람별"><button type="button" data-w="a" aria-pressed="false"></button><button type="button" data-w="b" aria-pressed="false"></button></div></div>
   <span id="stat" role="status"></span>
 </header>
 <nav id="nav"><button type="button" data-t="rec" aria-pressed="true">기록</button><button type="button" data-t="graph" aria-pressed="false">그래프</button><button type="button" data-t="talk" aria-pressed="false">대화<span id="badge" hidden></span></button></nav>
@@ -260,13 +272,14 @@ const ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return nul
 const other=function(w){return w==='a'?'b':'a'};
 
 let db=null,people=null,me=ls.get('gg.own'),as=me,items=[],saves=[],cms=[],ready=false,svReady=false,cmReady=false,unMon=null,unSv=null,editOld=null,pendingOpen=null;
-let q='',sel=null,editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
+let q='',sel=null,pw='',editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
 let f={who:me||'',cat:'식비',k:''};
 const now0=new Date();let ym=now0.getFullYear()*12+now0.getMonth();
 let seen={};try{seen=JSON.parse(ls.get('gg.seen')||'{}')||{}}catch(e){}
 const all=function(){return items.concat(saves)};
 const box=function(i){return i.sv?'saved/':'spend/'};
 const sumOf=function(l){return l.reduce(function(s,i){return s+(+i.amount||0)},0)};
+const by=function(l,w){return w?l.filter(function(i){return i.who===w}):l};
 const name=function(w){return people?people[w]:''};
 const key=function(){return Math.floor(ym/12)+'-'+p2(ym%12+1)};
 const stat=function(t,bad){$('stat').textContent=t;};
@@ -296,13 +309,16 @@ const isNew=function(c){return!!me&&c.who!==me&&c.at>(seen[c.eid]||0)};
 const dayName=function(s){const d=s.split('-').map(Number),w='일월화수목금토'[new Date(d[0],d[1]-1,d[2]).getDay()];return d[1]+'월 '+d[2]+'일 '+w+'요일'};
 const when=function(t){const d=new Date(t),h=d.getHours();return(ymd(d)===today()?'':(d.getMonth()+1)+'월 '+d.getDate()+'일 ')+(h<12?'오전 ':'오후 ')+(h%12||12)+':'+p2(d.getMinutes())};
 
+/* 사람별 쓴 돈과 아낀 돈. 누르면 달력, 목록, 그래프도 그 사람 것만 */
+function drawPer(){[].forEach.call($('per').children,function(b){const w=b.dataset.w,x=won(sumOf(by(items,w)))+'원',y=won(sumOf(by(saves,w)))+'원';
+  b.setAttribute('aria-pressed',pw===w);b.innerHTML='<i class="wb'+(w==='b'?' b':'')+'">'+esc(name(w))+'</i><span class="n num'+(Math.max(x.length,y.length)>9?' l':'')+'">'+x+'<span>아낌 '+y+'</span></span>'})}
 const dayE=function(l){const a=l.filter(function(x){return!x.sv}),b=l.filter(function(x){return x.sv});return(a.length||!b.length?won(sumOf(a))+'원':'')+(b.length?'<span class="sv">아낌 '+won(sumOf(b))+'원</span>':'')};
 function draw(){
   $('mon').textContent=Math.floor(ym/12)+'년 '+(ym%12+1)+'월';
-  $('sum').textContent=won(sumOf(items))+'원';$('sum').style.fontSize=$('sum').textContent.length>10?'22px':'';$('sav').textContent='아낀 돈 '+won(sumOf(saves))+'원';
-  drawCal();$('all').hidden=!sel;
+  $('sum').textContent=won(sumOf(items))+'원';$('sum').style.fontSize=$('sum').textContent.length>10?'22px':'';drawPer();$('sav').textContent='아낀 돈 '+won(sumOf(saves))+'원';
+  drawCal();$('all').hidden=!sel&&!pw;
   if(!ready)return;
-  const vis=all().filter(function(i){return(!sel||i.date===sel)&&(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
+  const vis=all().filter(function(i){return(!pw||i.who===pw)&&(!sel||i.date===sel)&&(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
     .sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:y.at-x.at});
   let h='',last='';
   vis.forEach(function(i){
@@ -311,20 +327,20 @@ function draw(){
     h+='<button type="button" class="it" data-id="'+esc(i.id)+'"><i class="wb'+(i.who==='b'?' b':'')+'">'+esc(name(i.who))+'</i><span><b>'+(i.sv?'<span class="wa">아낌</span>':'')+esc(i.memo||i.cat)+'</b>'+(i.memo?'<small>'+esc(i.cat)+'</small>':'')+'</span><span class="r num'+(i.sv?' sv':'')+'">'+won(i.amount)+'원'+(c.length?'<small class="'+(nw?'new':'')+'">'+(nw?'새 ':'')+'코멘트 '+c.length+'</small>':'')+'</span></button>'});
   if(!h&&sel)h='<div class="day"><span>'+dayName(sel)+'</span><span class="num">0원</span></div><p class="none">내역 없음</p>';
   $('list').innerHTML=h||'<p class="none">'+'내역 없음'+'</p>';
-  const by={};items.forEach(function(i){by[i.cat]=(by[i.cat]||0)+i.amount});
-  const ks=Object.keys(by).sort(function(x,y){return by[y]-by[x]}),mx=ks.length?by[ks[0]]:1;
+  const bc={};by(items,pw).forEach(function(i){bc[i.cat]=(bc[i.cat]||0)+i.amount});
+  const ks=Object.keys(bc).sort(function(x,y){return bc[y]-bc[x]}),mx=ks.length?bc[ks[0]]:1;
   $('catBox').hidden=!ks.length;
-  $('cats').innerHTML=ks.map(function(k){return'<div class="cat"><span>'+esc(k)+'</span><span class="t"><span class="sg" style="width:'+by[k]/mx*100+'%"></span></span><b class="num">'+won(by[k])+'원</b></div>'}).join('');
+  $('cats').innerHTML=ks.map(function(k){return'<div class="cat"><span>'+esc(k)+'</span><span class="t"><span class="sg" style="width:'+bc[k]/mx*100+'%"></span></span><b class="num">'+won(bc[k])+'원</b></div>'}).join('');
   drawNews();
 }
 /* 달력: 날짜마다 쓴 돈, 누르면 그날만 */
 function drawCal(){
-  const y=Math.floor(ym/12),m=ym%12,by={},L=$('cal'),a=L.contains(document.activeElement)&&document.activeElement.dataset.d,t=today();
-  items.forEach(function(i){by[i.date]=(by[i.date]||0)+(+i.amount||0)});
+  const y=Math.floor(ym/12),m=ym%12,dd={},L=$('cal'),a=L.contains(document.activeElement)&&document.activeElement.dataset.d,t=today();
+  by(items,pw).forEach(function(i){dd[i.date]=(dd[i.date]||0)+(+i.amount||0)});
   let h='일월화수목금토'.split('').map(function(w){return'<i aria-hidden="true">'+w+'</i>'}).join('');
   const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   const gap=function(c){for(;c>0;c--)h+='<u></u>'};gap(f);
-  for(let d=1;d<=n;d++){const k=key()+'-'+p2(d),v=by[k]||0;
+  for(let d=1;d<=n;d++){const k=key()+'-'+p2(d),v=dd[k]||0;
     h+='<button type="button" data-d="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+dayName(k)+' '+won(v)+'원"><span class="n'+(k===t?' td':(f+d-1)%7===0?' su':'')+'">'+d+'</span>'+(v?'<span class="a num">'+(v<1000000?won(v):short(v))+'</span>':'')+'</button>'}
   gap((7-(f+n)%7)%7);L.innerHTML=h;if(a){const b=L.querySelector('[data-d="'+a+'"]');if(b)b.focus({preventScroll:true})}
 }
@@ -370,7 +386,7 @@ function watchGraph(){
   unG=function(){u()};unG.end=gEnd;drawGraph();
 }
 function drawGraph(){
-  const t=[0,0,0,0,0,0];gItems.forEach(function(i){const d=i.date.split('-').map(Number),k=d[0]*12+d[1]-1-(gEnd-5);if(k>=0&&k<6)t[k]+=+i.amount||0});
+  const t=[0,0,0,0,0,0];by(gItems,pw).forEach(function(i){const d=i.date.split('-').map(Number),k=d[0]*12+d[1]-1-(gEnd-5);if(k>=0&&k<6)t[k]+=+i.amount||0});
   const mx=Math.max.apply(null,t)||1;
   $('cols').innerHTML=t.map(function(v,k){const m=gEnd-5+k;return'<button type="button" data-m="'+m+'" aria-pressed="'+(m===ym)+'" aria-label="'+Math.floor(m/12)+'년 '+(m%12+1)+'월 '+won(v)+'원" title="'+won(v)+'원"><span class="num">'+(gReady?short(v):'')+'</span><i style="height:'+(v?Math.max(3,v/mx*200):0)+'px'+(v?'':';border:0')+'"></i></button>'}).join('');
   $('mons').innerHTML=t.map(function(v,k){const m=gEnd-5+k;return'<span class="'+(m===ym?'on':'')+'">'+(m%12+1)+'월</span>'}).join('');
@@ -403,7 +419,8 @@ $('seg').onclick=function(e){const b=e.target.closest('[data-w]');if(b){f.who=b.
 $('amt').oninput=function(){const d=this.value.replace(/\D/g,'').slice(0,10);this.value=d?won(d):''};
 $('date').onchange=function(){dateTouched=true};
 $('cal').onclick=function(e){const b=e.target.closest('[data-d]');if(b){sel=sel===b.dataset.d?null:b.dataset.d;if(q){q='';$('q').value=''}draw()}};
-$('all').onclick=function(){sel=null;draw()};
+$('per').onclick=function(e){const b=e.target.closest('[data-w]');if(b){pw=pw===b.dataset.w?'':b.dataset.w;draw();drawGraph()}};
+$('all').onclick=function(){sel=null;pw='';draw();drawGraph()};
 $('q').oninput=function(){sel=null;q=this.value.trim().toLowerCase();draw()};
 $('prev').onclick=function(){ym--;watchMonth()};$('next').onclick=function(){ym++;watchMonth()};
 $('nav').onclick=function(e){const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
@@ -436,7 +453,7 @@ $('form').onsubmit=function(e){
   const d={who:f.who,amount:amount,cat:f.cat,memo:$('memo').value.trim(),date:date};
   const id=editId,old=editOld,sv=!!f.k,ref=db.doc((sv?'saved/':'spend/')+(id||uid())),moved=id&&old&&!!old.sv!==sv;$('save').disabled=true;
   wait(moved?ref.set(Object.assign(d,{at:old.at,edited:Date.now()})).then(function(){return db.doc(box(old)+id).delete()}):id?ref.update(Object.assign(d,{edited:Date.now()})):ref.set(Object.assign(d,{at:Date.now()}))).then(function(){
-    resetForm();if(sel&&sel!==date){sel=null;draw()}const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
+    resetForm();if((sel&&sel!==date)||(pw&&pw!==d.who)){sel=null;pw='';draw();drawGraph()}const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     toast(id?'수정됨':'저장됨')
   },function(){m.textContent='저장 실패'}).then(function(){$('save').disabled=false});
