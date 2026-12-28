@@ -34,9 +34,10 @@ h2{font-size:17px}
 .slo{max-width:640px;margin:0 auto;padding:20px 16px 16px;font-size:16px;line-height:1.12;list-style:none}
 .slo li{white-space:nowrap}
 .slo li:nth-child(1){font-size:12.6vw}
-.slo li:nth-child(2){font-size:5.75vw;margin-top:1.4vw}
+.slo li:nth-child(2){font-size:10.3vw;margin-top:1.2vw}
+.slo li span{display:block}.slo em{font-style:normal;color:var(--red)}
 .slo li:nth-child(3){font-size:8.6vw;margin-top:1.2vw;color:var(--red)}
-@media(min-width:640px){.slo li:nth-child(1){font-size:82px}.slo li:nth-child(2){font-size:37.4px;margin-top:9px}.slo li:nth-child(3){font-size:56px;margin-top:8px}}
+@media(min-width:640px){.slo li:nth-child(1){font-size:82px}.slo li:nth-child(2){font-size:67px;margin-top:8px}.slo li:nth-child(3){font-size:56px;margin-top:8px}}
 .tot{background:var(--k);color:#fff}
 .tot>div{max-width:1100px;margin:0 auto;padding:8px 16px 8px 2px;display:flex;align-items:center}
 .tot button{width:44px;padding:0;border:0;background:none;font-size:24px;font-weight:400;color:#fff}
@@ -133,7 +134,7 @@ form .row{margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="hero"><ul class="slo"><li>안 되면 되게 해라</li><li>절약할 수 있었던 돈을 모으면 집한채다</li><li>그거 안 산다고 안 죽는다</li></ul></div>
+  <div class="hero"><ul class="slo"><li>안 되면 되게 해라</li><li><span>절약할 수 있었던 돈을</span> <span>모으면 <em>집한채</em>다</span></li><li>그거 안 산다고 안 죽는다</li></ul></div>
   <div class="tot"><div><button type="button" id="prev" aria-label="이전 달">&#8249;</button><b id="mon"></b><button type="button" id="next" aria-label="다음 달">&#8250;</button><span id="sum" class="num">0원</span></div></div>
   <span id="stat" role="status"></span>
   <nav id="nav"><button type="button" data-t="rec" aria-pressed="true">기록</button><button type="button" data-t="graph" aria-pressed="false">그래프</button><button type="button" data-t="talk" aria-pressed="false">대화<span id="badge" hidden></span></button></nav>
