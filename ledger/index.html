@@ -150,11 +150,11 @@ form .row{margin-top:10px}
 <div class="ov" id="names" role="dialog" aria-modal="true" aria-labelledby="nmT" hidden><form class="sh pad" id="nf" autocomplete="off">
   <h2 id="nmT">두 사람 이름을 적어 주세요</h2><label>한 사람<input id="na" maxlength="8" required></label><label>다른 한 사람<input id="nb" maxlength="8" required></label><button class="go" type="submit">시작</button>
 </form></div>
-<div class="ov" id="lock" style="background:var(--bg);align-items:center" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden><form class="sh pad" id="lf" style="max-width:420px;border-radius:0">
-  <h2 id="lkT">비밀번호를 넣어 주세요</h2><p>한 번 넣으면 24시간 동안 열려 있어요.</p>
-  <input type="text" name="username" autocomplete="username" value="ledger@example.com" hidden>
-  <label>비밀번호<input id="pw" type="password" name="password" autocomplete="current-password" required></label>
-  <p class="msg" id="lm" role="alert"></p><button class="go" type="submit" id="lb" style="margin-top:4px">열기</button>
+<style>#pw{height:72px;font-size:36px;font-weight:700;letter-spacing:.5em;text-indent:.5em;text-align:center}</style>
+<div class="ov" id="lock" style="background:var(--bg);align-items:center" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden><form class="sh pad" id="lf" style="max-width:340px;border-radius:0;text-align:center" autocomplete="off">
+  <h2 id="lkT">비밀번호 4자리</h2><p>한 번 넣으면 24시간 동안 열려 있어요.</p>
+  <div style="margin-top:16px"><input id="pw" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="비밀번호 숫자 4자리"></div>
+  <p class="msg" id="lm" role="alert"></p>
 </form></div>
 
 <div id="toast" role="status" hidden><span id="tt"></span><button type="button" id="undo">되돌리기</button></div>
@@ -334,9 +334,21 @@ if(hot&&hot.snapshot){hot.snapshot(function(){return{amt:$('amt').value,memo:$('
     if(!u){if(!leaving)$('lock').hidden=false;return}
     u.getIdTokenResult().then(function(t){until=new Date(t.authTime).getTime()+DAY;if(Date.now()>=until){leave();return}$('lock').hidden=true;$('pw').value='';startLedger(db)},
       function(){ledgerFail('인터넷 연결을 확인하고 새로고침해 주세요.')})});
-  $('lf').onsubmit=function(e){e.preventDefault();$('lm').textContent='';$('lb').disabled=true;
-    auth.signInWithEmailAndPassword('ledger@example.com',$('pw').value).catch(function(err){var c=err&&err.code||'';
-      $('lm').textContent=c==='auth/too-many-requests'?'여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요.':c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'비밀번호가 맞지 않아요.'}).then(function(){$('lb').disabled=false})};
+  /* 링크 뒤쪽(#)에 붙은 열쇠와 숫자 4자리를 합쳐야 열린다. 열쇠는 코드에 없다. */
+  var ok=/^[a-z0-9]{16}$/,k=location.hash.slice(1);
+  if(ok.test(k)){try{localStorage.setItem('gg.key',k)}catch(e){}}else{try{k=localStorage.getItem('gg.key')||''}catch(e){k=''}}
+  if(!ok.test(k)){k='';$('lkT').textContent='받은 링크로 다시 열어 주세요';$('lf').querySelector('p').textContent='링크 끝까지 다 복사해야 열려요.';$('pw').hidden=true}
+  var busy=false,ID='ledger@example.com';
+  function msg(c){return c==='auth/too-many-requests'?'여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요.':c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'비밀번호가 맞지 않아요.'}
+  function enter(){
+    var p=$('pw').value.replace(/\D/g,'');$('pw').value=p;if(p.length!==4||busy||!k)return;busy=true;$('lm').textContent='';$('pw').blur();
+    var pass=p+'-'+k;
+    auth.signInWithEmailAndPassword(ID,pass).catch(function(e){
+      if(e.code!=='auth/invalid-credential'&&e.code!=='auth/invalid-login-credentials'&&e.code!=='auth/user-not-found')throw e;
+      /* 아직 비밀번호가 없으면 지금 넣은 숫자로 정한다. 이미 있으면 서버가 거절한다. */
+      return auth.createUserWithEmailAndPassword(ID,pass)
+    }).catch(function(e){$('pw').value='';$('lm').textContent=msg(e&&e.code)}).then(function(){busy=false})}
+  $('pw').oninput=enter;$('lf').onsubmit=function(e){e.preventDefault();enter()};
 })();
 </script>
 
