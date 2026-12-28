@@ -70,10 +70,23 @@ form .row{margin-top:8px}
 .msg{font-weight:700;color:var(--rt)}
 .msg:not(:empty){margin-top:8px}
 
-.lh input{height:48px}
+.lh{display:flex;margin-top:14px}.lh input{height:48px;flex:1 1 auto}.lh button{flex:none;margin-right:8px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+#cal i{font-style:normal;font-size:13px;font-weight:700;color:var(--mut);padding-bottom:4px}
+#cal button{border:0;border-top:1px solid var(--line);min-height:54px;padding:5px 0 6px;font-weight:500;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#cal .n{display:block;min-width:26px;line-height:26px;border-radius:13px;font-size:15px}
+#cal .su{color:var(--rt)}
+#cal .td{background:var(--ink);color:var(--bg)}
+#cal u{border-top:1px solid var(--line)}
+#cal .a{display:block;margin-top:2px;font-size:12px;font-size:clamp(10px,3.05vw,14px);font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+#cal [aria-pressed=true]{border-radius:10px}
+#cal [aria-pressed=true] .su{color:#b3140a}
+#cal button:focus-visible{outline-offset:-3px}
 #news button{width:100%;text-align:left;background:var(--y);color:var(--k);margin-bottom:8px;padding:9px 12px;font-weight:500}
 #news b{margin-right:8px}
-.day{display:flex;justify-content:space-between;font-weight:700;padding:20px 0 6px;border-bottom:2px solid var(--rule)}
+.day{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px;margin-top:22px;padding:8px 12px;background:var(--cbg);border-bottom:2px solid var(--rule)}
+.day .num{font-size:20px}
+.lh+div .day:first-child{margin-top:12px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;padding:10px 0;background:none;font-weight:400;min-height:60px}
 .it b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it small{display:block;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -127,8 +140,9 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
 .chat .slo li:nth-child(1){font-size:20px}.chat .slo li:nth-child(2){font-size:17px;margin-top:2px}.chat .slo li:nth-child(3){font-size:17px;margin-top:2px}
 .chat .slo li span{display:inline}
 .kb .chat .hero{display:none}
-.kb .chat nav button{min-height:42px}
-#vtalk{flex:1 1 auto;width:100%;max-width:720px;margin:0 auto;padding:0;grid-gap:0;gap:0;display:flex;flex-direction:column;min-height:0}
+.kb .chat nav{border-top:2px solid var(--rule)}.kb .chat nav button{min-height:42px}
+#vtalk{flex:1 1 auto;width:100%;max-width:none;margin:0;padding:0;grid-gap:0;gap:0;display:flex;flex-direction:column;align-items:stretch;min-height:0}
+@media(min-width:760px){#tl,#tf{padding-left:calc(50% - 360px);padding-right:calc(50% - 360px)}}
 #tl{min-height:0}
 #vtalk .cp{flex:none}
 
@@ -178,7 +192,8 @@ body.chat{position:fixed;left:0;right:0;top:0;top:var(--vt,0px);height:100%;heig
   </section>
   <section>
     <div id="news"></div>
-    <div class="lh"><input id="q" type="search" placeholder="검색" aria-label="검색"></div>
+    <div id="cal" role="group" aria-label="날짜별 합계"></div>
+    <div class="lh"><button type="button" id="all" hidden>전체</button><input id="q" type="search" placeholder="검색" aria-label="검색"></div>
     <div id="list"></div>
   </section>
 </main>
@@ -224,7 +239,7 @@ const ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return nul
 const other=function(w){return w==='a'?'b':'a'};
 
 let db=null,people=null,me=ls.get('gg.me'),items=[],cms=[],ready=false,cmReady=false,unMon=null,pendingOpen=null;
-let q='',editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
+let q='',sel=null,editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
 let f={who:me||'',cat:'식비'};
 const now0=new Date();let ym=now0.getFullYear()*12+now0.getMonth();
 let seen={};try{seen=JSON.parse(ls.get('gg.seen')||'{}')||{}}catch(e){}
@@ -254,20 +269,33 @@ const when=function(t){const d=new Date(t),h=d.getHours();return(ymd(d)===today(
 function draw(){
   $('mon').textContent=Math.floor(ym/12)+'년 '+(ym%12+1)+'월';
   $('sum').textContent=won(items.reduce(function(s,i){return s+(+i.amount||0)},0))+'원';
+  drawCal();$('all').hidden=!sel;
   if(!ready)return;
-  const vis=items.filter(function(i){return(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
+  const vis=items.filter(function(i){return(!sel||i.date===sel)&&(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
     .sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:y.at-x.at});
   let h='',last='';
   vis.forEach(function(i){
     if(i.date!==last){last=i.date;h+='<div class="day"><span>'+esc(dayName(i.date))+'</span><span class="num">'+won(vis.filter(function(x){return x.date===last}).reduce(function(s,x){return s+x.amount},0))+'원</span></div>'}
     const c=cmOf(i.id),nw=c.some(isNew);
     h+='<button type="button" class="it" data-id="'+esc(i.id)+'"><span><b>'+esc(i.memo||i.cat)+'</b><small>'+(i.memo?esc(i.cat)+', ':'')+esc(name(i.who))+'</small></span><span class="r num">'+won(i.amount)+'원'+(c.length?'<small class="'+(nw?'new':'')+'">'+(nw?'새 ':'')+'코멘트 '+c.length+'</small>':'')+'</span></button>'});
+  if(!h&&sel)h='<div class="day"><span>'+dayName(sel)+'</span><span class="num">0원</span></div><p class="none">내역 없음</p>';
   $('list').innerHTML=h||'<p class="none">'+'내역 없음'+'</p>';
   const by={};items.forEach(function(i){by[i.cat]=(by[i.cat]||0)+i.amount});
   const ks=Object.keys(by).sort(function(x,y){return by[y]-by[x]}),mx=ks.length?by[ks[0]]:1;
   $('catBox').hidden=!ks.length;
   $('cats').innerHTML=ks.map(function(k){return'<div class="cat"><span>'+esc(k)+'</span><span class="t"><span class="sg" style="width:'+by[k]/mx*100+'%"></span></span><b class="num">'+won(by[k])+'원</b></div>'}).join('');
   drawNews();
+}
+/* 달력: 날짜마다 쓴 돈, 누르면 그날만 */
+function drawCal(){
+  const y=Math.floor(ym/12),m=ym%12,by={},L=$('cal'),a=L.contains(document.activeElement)&&document.activeElement.dataset.d,t=today();
+  items.forEach(function(i){by[i.date]=(by[i.date]||0)+(+i.amount||0)});
+  let h='일월화수목금토'.split('').map(function(w){return'<i aria-hidden="true">'+w+'</i>'}).join('');
+  const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  const gap=function(c){for(;c>0;c--)h+='<u></u>'};gap(f);
+  for(let d=1;d<=n;d++){const k=key()+'-'+p2(d),v=by[k]||0;
+    h+='<button type="button" data-d="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+dayName(k)+' '+won(v)+'원"><span class="n'+(k===t?' td':(f+d-1)%7===0?' su':'')+'">'+d+'</span>'+(v?'<span class="a num">'+(v<1000000?won(v):short(v))+'</span>':'')+'</button>'}
+  gap((7-(f+n)%7)%7);L.innerHTML=h;if(a){const b=L.querySelector('[data-d="'+a+'"]');if(b)b.focus({preventScroll:true})}
 }
 function drawNews(){
   const l=cms.filter(isNew).sort(function(x,y){return y.at-x.at}),g={},out=[];
@@ -326,7 +354,7 @@ function drawTalk(){
   const L=$('tl'),end=L.scrollHeight-L.scrollTop-L.clientHeight<80;L.innerHTML=bubbles(c);
   if(end||!L.dataset.on){L.scrollTop=L.scrollHeight;L.dataset.on='1'}
 }
-function setTab(t){tab=t;picked=null;hideToast();document.body.classList.toggle('chat',t==='talk');window.scrollTo(0,0);['rec','graph','talk'].forEach(function(k){$('v'+k).hidden=k!==t});[].forEach.call($('nav').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
+function setTab(t){window.scrollTo(0,0);tab=t;picked=null;hideToast();document.body.classList.toggle('chat',t==='talk');window.scrollTo(0,0);['rec','graph','talk'].forEach(function(k){$('v'+k).hidden=k!==t});[].forEach.call($('nav').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
   if(t==='graph')watchGraph();if(t==='talk'){delete $('tl').dataset.on;drawTalk()}}
 
 let backTo=null;
@@ -342,7 +370,9 @@ $('chips').onclick=function(e){const b=e.target.closest('[data-c]');if(b){f.cat=
 $('seg').onclick=function(e){const b=e.target.closest('[data-w]');if(b){f.who=b.dataset.w;drawForm()}};
 $('amt').oninput=function(){const d=this.value.replace(/\D/g,'').slice(0,10);this.value=d?won(d):''};
 $('date').onchange=function(){dateTouched=true};
-$('q').oninput=function(){q=this.value.trim().toLowerCase();draw()};
+$('cal').onclick=function(e){const b=e.target.closest('[data-d]');if(b){sel=sel===b.dataset.d?null:b.dataset.d;if(q){q='';$('q').value=''}draw()}};
+$('all').onclick=function(){sel=null;draw()};
+$('q').oninput=function(){sel=null;q=this.value.trim().toLowerCase();draw()};
 $('prev').onclick=function(){ym--;watchMonth()};$('next').onclick=function(){ym++;watchMonth()};
 $('nav').onclick=function(e){const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
 $('cols').onclick=function(e){const b=e.target.closest('[data-m]');if(b){ym=+b.dataset.m;watchMonth()}};
@@ -376,7 +406,7 @@ $('form').onsubmit=function(e){
   if(!editId){setMe(f.who);drawTalk()}
   const id=editId,ref=db.doc('spend/'+(id||uid()));$('save').disabled=true;
   wait(id?ref.update(Object.assign(d,{edited:Date.now()})):ref.set(Object.assign(d,{at:Date.now()}))).then(function(){
-    resetForm();const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
+    resetForm();if(sel&&sel!==date){sel=null;draw()}const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     toast(id?'수정됨':'저장됨')
   },function(){m.textContent='저장 실패'}).then(function(){$('save').disabled=false});
@@ -400,7 +430,7 @@ function fit(){
   const h=VV?VV.height:innerHeight,w=innerWidth,R=document.documentElement,a=document.activeElement;base[w]=Math.max(base[w]||0,h,innerHeight);
   if(VV&&VV.scale>1.05)return;
   const kb=base[w]-h>140&&!!a&&a.tagName==='INPUT',was=R.classList.contains('kb');
-  R.style.setProperty('--vh',h+'px');R.style.setProperty('--vt',(VV?VV.offsetTop:0)+'px');R.classList.toggle('kb',kb);
+  R.style.setProperty('--vh',(kb?Math.floor(h):Math.ceil(h))+'px');R.style.setProperty('--vt',(kb&&VV?Math.max(0,Math.round(VV.offsetTop)):0)+'px');R.classList.toggle('kb',kb);
   if(kb!==was)[$('tl'),$('cl')].forEach(function(L){L.scrollTop=L.scrollHeight});
 }
 if(VV){VV.addEventListener('resize',fit);VV.addEventListener('scroll',fit)}window.addEventListener('resize',fit);document.addEventListener('focusout',function(){setTimeout(fit,100)});document.addEventListener('focusin',function(){setTimeout(fit,300)});fit();
@@ -410,6 +440,7 @@ const rows=function(s){return s.docs.map(function(d){return Object.assign({},d.d
 const live=function(s){if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return false;stat('');return true};
 const fail=function(e){if(window.ledgerDenied&&e&&e.code==='permission-denied'){window.ledgerDenied();return}stat('불러오기 실패',true)};
 function watchMonth(){
+  if(sel&&sel.slice(0,7)!==key())sel=null;
   if(unMon)unMon();items=[];ready=false;$('list').innerHTML='';draw();if(!db)return;watchGraph();
   const k=key();
   unMon=db.collection('spend').where('date','>=',k+'-01').where('date','<=',k+'-31').onSnapshot(function(s){
