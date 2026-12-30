@@ -278,7 +278,8 @@ const ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return nul
 const other=function(w){return w==='a'?'b':'a'};
 
 let db=null,people=null,me=ls.get('gg.own'),as=me,items=[],saves=[],cms=[],ready=false,svReady=false,cmReady=false,unMon=null,unSv=null,editOld=null,pendingOpen=null;
-let q='',sel=null,pw='',editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
+/* sel: 보고 있는 날짜(null이면 전체). auto: 날짜를 안 골랐을 때 이번 달은 오늘, 다른 달은 기록이 있는 마지막 날 */
+let auto=true,q='',sel=today(),pw='',editId=null,openId=null,openDoc=null,dateTouched=false,undoFn=null,toastT=0;
 let f={who:me||'',cat:'식비',k:''};
 const now0=new Date();let ym=now0.getFullYear()*12+now0.getMonth();
 let seen={};try{seen=JSON.parse(ls.get('gg.seen')||'{}')||{}}catch(e){}
@@ -320,18 +321,19 @@ function drawPer(){[].forEach.call($('per').children,function(b){const w=b.datas
   b.setAttribute('aria-pressed',pw===w);b.innerHTML='<i class="wb'+(w==='b'?' b':'')+'">'+esc(name(w))+'</i><span class="n num'+(Math.max(x.length,y.length)>9?' l':'')+'">씀 '+x+'<span>아낌 '+y+'</span></span>'})}
 const dayE=function(l){const a=l.filter(function(x){return!x.sv}),b=l.filter(function(x){return x.sv});return(a.length||!b.length?'<span>씀 '+won(sumOf(a))+'원</span>':'')+(b.length?'<span class="sv">아낌 '+won(sumOf(b))+'원</span>':'')};
 function draw(){
+  if(auto){const n=today();sel=key()===n.slice(0,7)?n:by(all(),pw).reduce(function(m,i){return i.date>m?i.date:m},'')||null}
   $('mon').textContent=Math.floor(ym/12)+'년 '+(ym%12+1)+'월';
   $('sum').textContent=won(sumOf(items))+'원';$('sav').textContent=won(sumOf(saves))+'원';const big=$('sum').textContent.length>10||$('sav').textContent.length>10;['sum','sav'].forEach(function(k){$(k).classList.toggle('l',big)});drawPer();
   drawCal();$('all').hidden=!sel&&!pw;
   if(!ready)return;
-  const vis=all().filter(function(i){return(!pw||i.who===pw)&&(!sel||i.date===sel)&&(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
+  const vis=all().filter(function(i){return(!pw||i.who===pw)&&(q||!sel||i.date===sel)&&(!q||(i.memo+' '+i.cat+' '+i.amount).toLowerCase().indexOf(q)>=0)})
     .sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:y.at-x.at});
   let h='',last='';
   vis.forEach(function(i){
     if(i.date!==last){last=i.date;h+='<div class="day"><span>'+esc(dayName(i.date))+'</span><span class="e num">'+dayE(vis.filter(function(x){return x.date===last}))+'</span></div>'}
     const c=cmOf(i.id),nw=c.some(isNew);
     h+='<button type="button" class="it" data-id="'+esc(i.id)+'"><i class="wb'+(i.who==='b'?' b':'')+'">'+esc(name(i.who))+'</i><span><b>'+(i.sv?'<span class="wa">아낌</span>':'')+esc(i.memo||i.cat)+'</b>'+(i.memo?'<small>'+esc(i.cat)+'</small>':'')+'</span><span class="r num'+(i.sv?' sv':'')+'">'+won(i.amount)+'원'+(c.length?'<small class="'+(nw?'new':'')+'">'+(nw?'새 ':'')+'코멘트 '+c.length+'</small>':'')+'</span></button>'});
-  if(!h&&sel)h='<div class="day"><span>'+dayName(sel)+'</span><span class="e num">'+dayE([])+'</span></div><p class="none">내역 없음</p>';
+  if(!h&&sel&&!q)h='<div class="day"><span>'+dayName(sel)+'</span><span class="e num">'+dayE([])+'</span></div><p class="none">내역 없음</p>';
   $('list').innerHTML=h||'<p class="none">'+'내역 없음'+'</p>';
   const cs={};CATS.forEach(function(k){const f=function(l){return sumOf(by(l,pw).filter(function(i){return i.cat===k}))};const x=f(items),y=f(saves);if(x||y)cs[k]=[x,y]});
   const ks=Object.keys(cs).sort(function(x,y){return Math.max.apply(null,cs[y])-Math.max.apply(null,cs[x])}),mx=ks.length?Math.max.apply(null,cs[ks[0]]):1;
@@ -348,7 +350,7 @@ function drawCal(){
   const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   const gap=function(c){for(;c>0;c--)h+='<u></u>'};gap(f);
   for(let d=1;d<=n;d++){const k=key()+'-'+p2(d),v=dd[k]||0,z=ds[k]||0;
-    h+='<button type="button" data-d="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+dayName(k)+' 쓴 돈 '+won(v)+'원, 아낀 돈 '+won(z)+'원"><span class="n'+(k===t?' td':(f+d-1)%7===0?' su':'')+'">'+d+'</span>'+cell(v,'')+cell(z,' sv')+'</button>'}
+    h+='<button type="button" data-d="'+k+'" aria-pressed="'+(k===sel&&!q)+'" aria-label="'+dayName(k)+' 쓴 돈 '+won(v)+'원, 아낀 돈 '+won(z)+'원"><span class="n'+(k===t?' td':(f+d-1)%7===0?' su':'')+'">'+d+'</span>'+cell(v,'')+cell(z,' sv')+'</button>'}
   gap((7-(f+n)%7)%7);L.innerHTML=h;if(a){const b=L.querySelector('[data-d="'+a+'"]');if(b)b.focus({preventScroll:true})}
 }
 function drawNews(){
@@ -425,10 +427,10 @@ $('kind').onclick=function(e){const b=e.target.closest('[data-k]');if(b){f.k=b.d
 $('seg').onclick=function(e){const b=e.target.closest('[data-w]');if(b){f.who=b.dataset.w;drawForm()}};
 $('amt').oninput=function(){const d=this.value.replace(/\D/g,'').slice(0,10);this.value=d?won(d):''};
 $('date').onchange=function(){dateTouched=true};
-$('cal').onclick=function(e){const b=e.target.closest('[data-d]');if(b){sel=sel===b.dataset.d?null:b.dataset.d;if(q){q='';$('q').value=''}draw()}};
+$('cal').onclick=function(e){const b=e.target.closest('[data-d]');if(b){auto=false;sel=b.dataset.d;if(q){q='';$('q').value=''}draw()}};
 $('per').onclick=function(e){const b=e.target.closest('[data-w]');if(b){pw=pw===b.dataset.w?'':b.dataset.w;draw();drawGraph()}};
-$('all').onclick=function(){sel=null;pw='';draw();drawGraph()};
-$('q').oninput=function(){sel=null;q=this.value.trim().toLowerCase();draw()};
+$('all').onclick=function(){auto=false;sel=null;if(q){q='';$('q').value=''}pw='';draw();drawGraph()};
+$('q').oninput=function(){q=this.value.trim().toLowerCase();draw()};
 $('prev').onclick=function(){ym--;watchMonth()};$('next').onclick=function(){ym++;watchMonth()};
 $('nav').onclick=function(e){const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
 $('cols').onclick=function(e){const b=e.target.closest('[data-m]');if(b){ym=+b.dataset.m;watchMonth()}};
@@ -460,7 +462,7 @@ $('form').onsubmit=function(e){
   const d={who:f.who,amount:amount,cat:f.cat,memo:$('memo').value.trim(),date:date};
   const id=editId,old=editOld,sv=!!f.k,ref=db.doc((sv?'saved/':'spend/')+(id||uid())),moved=id&&old&&!!old.sv!==sv;$('save').disabled=true;
   wait(moved?ref.set(Object.assign(d,{at:old.at,edited:Date.now()})).then(function(){return db.doc(box(old)+id).delete()}):id?ref.update(Object.assign(d,{edited:Date.now()})):ref.set(Object.assign(d,{at:Date.now()}))).then(function(){
-    resetForm();if((sel&&sel!==date)||(pw&&pw!==d.who)){sel=null;pw='';draw();drawGraph()}const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
+    resetForm();if(sel||auto){auto=date===today();sel=date}if(pw&&pw!==d.who)pw='';draw();drawGraph();const x=date.split('-').map(Number),k=x[0]*12+x[1]-1;if(k!==ym){ym=k;watchMonth()}
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     toast(id?'수정됨':'저장됨')
   },function(){m.textContent='저장 실패'}).then(function(){$('save').disabled=false});
@@ -494,7 +496,7 @@ const rows=function(s){return s.docs.map(function(d){return Object.assign({},d.d
 const live=function(s){if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return false;stat('');return true};
 const fail=function(e){if(window.ledgerDenied&&e&&e.code==='permission-denied'){window.ledgerDenied();return}stat('불러오기 실패',true)};
 function watchMonth(){
-  if(sel&&sel.slice(0,7)!==key())sel=null;
+  if(sel&&sel.slice(0,7)!==key())auto=true;
   if(unMon)unMon();if(unSv)unSv();items=[];saves=[];ready=svReady=false;$('list').innerHTML='';draw();if(!db)return;watchGraph();
   const k=key();
   const on=function(c,set){return db.collection(c).where('date','>=',k+'-01').where('date','<=',k+'-31').onSnapshot(set,fail)};
